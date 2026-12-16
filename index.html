@@ -12,7 +12,7 @@ const CONFIG = {
   SUPABASE_URL: "https://xwubyhcupjgepqlqthxq.supabase.co",
   SUPABASE_KEY: "sb_publishable_NTNuTWZnn9Sn-xWKqjfeQA_BpXlP2xP",
   APP_NOMBRE:   "Dashboards Logística",
-  VERSION:      "1.0",
+  VERSION:      "1.1",
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
@@ -45,10 +45,18 @@ header.top .sp{flex:1}
 .who{font-size:12px;text-align:right;line-height:1.3}.who b{font-size:13px}
 .rolb{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;font-weight:700;text-transform:uppercase;background:var(--rojo);color:#fff;margin-left:4px}
 .rolb.visitante{background:#8a8a8f}.rolb.usuario{background:#2e6f9e}
-nav.tabs{background:#fff;border-bottom:1px solid #e4e4e7;padding:0 22px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;position:sticky;top:57px;z-index:19}
+nav.tabs{background:#fff;border-bottom:1px solid #e4e4e7;padding:0 22px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.lay{display:flex;min-height:calc(100vh - 62px)}
+.side{width:240px;flex:none;background:#fff;border-right:1px solid #e4e4e7;padding:14px 10px}
+.side h4{margin:4px 8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#888}
+.side .it{display:flex;align-items:center;gap:4px;border-radius:7px;margin-bottom:4px;border-left:4px solid transparent}
+.side .it button.t{flex:1;background:none;color:#333;text-align:left;padding:9px 8px;border-radius:7px;line-height:1.25}
+.side .it button.t small{display:block;color:#888;font-weight:400;font-size:11px;margin-top:2px}
+.side .it:hover{background:#f6f6f7}.side .it.on{background:#f3d3d7;border-left-color:var(--rojo)}.side .it.on button.t{color:var(--rojo2);font-weight:700}
+.side .it button.ed{background:none;color:#888;padding:6px 8px;font-size:14px}.side .it button.ed:hover{color:var(--rojo)}
+.cont{flex:1;min-width:0}
 nav.tabs button{background:none;color:#555;border-radius:0;padding:12px 14px;border-bottom:3px solid transparent;font-weight:600}
 nav.tabs button.on{color:var(--rojo);border-bottom-color:var(--rojo)}
-nav.tabs .tsel{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 0}nav.tabs .tsel select{width:auto;min-width:220px}
 main{padding:18px 22px 40px;max-width:1500px;margin:auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border-radius:8px;padding:13px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-top:4px solid var(--gris)}
@@ -108,8 +116,8 @@ td.num,th.num{text-align:right}
 .loading{padding:30px;text-align:center;color:#777}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400;color:#333;margin:4px 0}.chk input{width:auto}
 .tag{display:inline-block;background:#ececee;border-radius:10px;padding:1px 8px;font-size:11px;margin:1px}
-@media(max-width:700px){header.top{padding:10px 14px}main{padding:14px 12px 30px}nav.tabs{padding:0 10px;top:auto;position:static}nav.tabs .tsel{margin-left:0;width:100%}nav.tabs .tsel select{flex:1}.who{text-align:left}}
-@media print{header.top,nav.tabs,.snap select,button{display:none!important}.card{box-shadow:none}}
+@media(max-width:700px){header.top{padding:10px 14px}main{padding:14px 12px 30px}nav.tabs{padding:0 10px}.lay{display:block;min-height:0}.side{width:auto;border-right:0;border-bottom:1px solid #e4e4e7;padding:8px;display:flex;gap:6px;overflow-x:auto}.side h4{display:none}.side .it{margin:0;flex:none}.who{text-align:left}}
+@media print{header.top,nav.tabs,.side,.snap select,button{display:none!important}.card{box-shadow:none}}
 </style></head><body>
 
 <!-- ============================ LOGIN ============================ -->
@@ -154,14 +162,19 @@ td.num,th.num{text-align:right}
   <div class="who"><b id="hNombre"></b><span id="hRol" class="rolb"></span><br><span id="hExpira" style="opacity:.8"></span></div>
   <button class="sec" id="hSalir" type="button">Salir</button>
  </header>
+ <div class="lay">
+ <aside class="side" id="side"></aside>
+ <div class="cont">
  <nav class="tabs" id="nav">
   <button type="button" data-v="dash" class="on">Dashboard</button>
-  <button type="button" data-v="hist">Historia</button>
+  <button type="button" data-v="hist" id="navHist">Reportes cargados</button>
   <button type="button" data-v="subir" id="navSubir">Subir reporte</button>
   <button type="button" data-v="admin" id="navAdmin">Administración</button>
-  <div class="tsel"><label for="selTab" style="margin:0">Tablero</label><select id="selTab"></select></div>
+
  </nav>
  <main id="main"></main>
+ </div>
+ </div>
 </section>
 
 <div id="modal" class="hide"><div class="mbox"><div class="mh"><h2 id="mTit"></h2><button class="sec" id="mCerrar" type="button">Cerrar</button></div><div id="mBody"></div></div></div>
@@ -208,6 +221,7 @@ const ERR = {
   NO_PUEDE_QUITARSE_ADMIN: 'No puede quitarse el rol de administrador ni desactivarse a usted mismo.',
   DOMINIOS_VACIO: 'Debe haber al menos un dominio permitido.', HORAS_INVALIDAS: 'Las horas de sesión deben estar entre 1 y 2160.',
   MINUTOS_INVALIDOS: 'La vigencia del código debe estar entre 3 y 60 minutos.', SECRETO_CORTO: 'El secreto debe tener al menos 12 caracteres.',
+  NOMBRE_INVALIDO: 'El nombre debe tener entre 2 y 80 caracteres.',
   DOMINIO_PROPIO_FUERA: 'Su propio dominio debe seguir permitido.', MINIMO_30_DIAS: 'Mínimo 30 días.',
 };
 const msgErr = e => ERR[e.message] || ('Error: ' + e.message);
@@ -236,7 +250,7 @@ ERR.SIN_CONEXION = 'No hay conexión con el servidor.';
    3. ESTADO
    ===================================================================== */
 const ST = { tok:null, ses:null, tableros:[], tab:null, cargas:[], carga:null, filas:{}, vista:'dash',
-             dash:{ q:'', f:{}, seg:{}, sortK:null, sortA:true }, histSub:'evol', adminSub:'usuarios' };
+             dash:{ q:'', f:{}, seg:{}, sortK:null, sortA:true }, adminSub:'usuarios' };
 const tablero = () => ST.tableros.find(t => t.codigo === ST.tab);
 const vigentes = () => ST.cargas.filter(c => !c.anulada);  // orden: más reciente primero
 async function filasDe(id){ if(!ST.filas[id]) ST.filas[id] = await rpc('dl_carga_filas', { p_token: ST.tok, p_carga: id }); return ST.filas[id]; }
@@ -341,10 +355,8 @@ async function iniciar(tok){
   $('hExpira').textContent = 'Sesión hasta ' + fmtFH(ST.ses.expira);
   $('navSubir').classList.toggle('hide', !(ST.ses.tableros_carga || []).length);
   $('navAdmin').classList.toggle('hide', ST.ses.rol !== 'admin');
-  $('selTab').innerHTML = ST.tableros.map(t => `<option value="${esc(t.codigo)}">${esc(t.nombre)}${t.activo?'':' (inactivo)'}</option>`).join('');
+  $('navHist').classList.toggle('hide', ST.ses.rol === 'visitante');
   const pref = LS.get('dl_tab'); ST.tab = ST.tableros.some(t => t.codigo === pref) ? pref : ST.tableros[0]?.codigo;
-  $('selTab').value = ST.tab || '';
-  $('selTab').parentElement.classList.toggle('hide', ST.tableros.length < 2);
   await cambiarTablero(ST.tab);
   // vigilar el vencimiento de la sesión
   clearInterval(iniciar.t); iniciar.t = setInterval(() => { if(ST.ses && new Date(ST.ses.expira) < new Date()){ cerrarLocal(); mostrarLogin(ERR.SESION_INVALIDA); } }, 60000);
@@ -354,9 +366,24 @@ async function iniciar(tok){
    6. NAVEGACIÓN
    ===================================================================== */
 $('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(b) ir(b.dataset.v); });
-$('selTab').onchange = e => cambiarTablero(e.target.value);
+const puedeTab = cod => (ST.ses?.tableros_carga || []).includes(cod);
+function renderSide(){
+  $('side').innerHTML = '<h4>Tableros</h4>' + ST.tableros.map(t => `<div class="it ${t.codigo===ST.tab?'on':''}"><button type="button" class="t" data-c="${esc(t.codigo)}">${esc(t.nombre)}${t.activo?'':' (inactivo)'}<small>${t.ultima ? 'Último: ' + fmtF(t.ultima) : 'Sin reportes'}</small></button>${puedeTab(t.codigo) ? `<button type="button" class="ed" data-ed="${esc(t.codigo)}" title="Cambiar nombre" aria-label="Cambiar nombre">✎</button>` : ''}</div>`).join('');
+}
+$('side').onclick = e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.c && b.dataset.c !== ST.tab){ cambiarTablero(b.dataset.c); }
+  if(b.dataset.ed) renombrarTablero(b.dataset.ed); };
+async function refrescarTableros(){ ST.tableros = (await rpc('dl_tableros_lista', { p_token: ST.tok })).filter(t => t.activo || ST.ses.rol === 'admin'); renderSide(); }
+function renombrarTablero(cod){
+  const t = ST.tableros.find(x => x.codigo === cod);
+  modal('Nombre del tablero', `<label for="rnN">Nombre que se muestra</label><input id="rnN" maxlength="80" value="${esc(t.nombre)}"><div class="actions"><button type="button" id="rnG">Guardar</button></div>`);
+  $('rnN').focus(); $('rnN').select();
+  const go = async () => { try { await rpc('dl_tablero_renombrar', { p_token: ST.tok, p_codigo: cod, p_nombre: $('rnN').value.trim() });
+      $('modal').classList.add('hide'); await refrescarTableros(); toast('Nombre actualizado'); if(cod === ST.tab) ir(ST.vista); } catch(e){ toast(msgErr(e), true); } };
+  $('rnG').onclick = go; $('rnN').onkeydown = e => e.key === 'Enter' && go();
+}
 async function cambiarTablero(cod){
-  ST.tab = cod; LS.set('dl_tab', cod); ST.carga = null; ST.cargas = []; ST.dash = { q:'', f:{}, seg:{}, sortK:null, sortA:true };
+  ST.tab = cod; LS.set('dl_tab', cod); renderSide(); ST.carga = null; ST.cargas = []; ST.dash = { q:'', f:{}, seg:{}, sortK:null, sortA:true };
   if(!cod){ $('main').innerHTML = '<div class="card">No hay tableros activos.</div>'; return; }
   await recargarCargas(); ir(ST.vista);
 }
@@ -367,7 +394,8 @@ async function recargarCargas(){
 function ir(v){
   if(v === 'subir' && !(ST.ses.tableros_carga || []).length) v = 'dash';
   if(v === 'admin' && ST.ses.rol !== 'admin') v = 'dash';
-  ST.vista = v;
+  if(v === 'hist' && ST.ses.rol === 'visitante') v = 'dash';
+  ST.vista = v; $('main').onclick = null;
   document.querySelectorAll('#nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   ({ dash: verDashboard, hist: verHistoria, subir: verSubir, admin: verAdmin })[v]();
   window.scrollTo(0,0);
@@ -419,7 +447,7 @@ function dashSuplencia(el, D, P, carga, prev){
    <div class="kpi"><div class="l">Motivo principal</div><div class="v" id="k3" style="font-size:15px;padding-top:8px"></div><div class="s" id="k3s"></div></div>
    <div class="kpi"><div class="l">Recuperación más próxima</div><div class="v" id="k4" style="font-size:20px;padding-top:6px"></div><div class="s" id="k4s"></div></div>
    <div class="kpi"><div class="l">Vs. reporte anterior</div><div class="v" style="font-size:16px;padding-top:6px">${P ? `<span style="color:#1f5a85">+${[...CH.values()].filter(x=>x.tipo==='nuevo').length} nuevos</span> · <span style="color:var(--ok)">${salieron.length} salieron</span>` : '—'}</div>
-     <div class="s">${P ? `${[...CH.values()].filter(x=>x.tipo==='cambio').length} con cambios · <button class="lnk" type="button" id="verComp" style="font-size:12px;padding:0">ver detalle</button>` : 'Es el primer reporte'}</div></div>
+     <div class="s">${P ? `${[...CH.values()].filter(x=>x.tipo==='cambio').length} con cambios` : 'Es el primer reporte'}</div></div>
   </div>
   <div class="card"><h2>Filtros</h2>
    <div class="filters">
@@ -449,7 +477,6 @@ function dashSuplencia(el, D, P, carga, prev){
     s.onclick = e => { const b = e.target.closest('button'); if(!b) return; S.seg[k] = b.dataset.v; render(); }; });
   $('q').oninput = e => { S.q = e.target.value; render(); };
   $('clr').onclick = () => { S.q=''; S.f={}; S.seg={}; $('q').value=''; F.forEach(k => $('f_'+k).value=''); $('f_cam').value=''; render(); };
-  if($('verComp')) $('verComp').onclick = () => { ST.histSub = 'comp'; ST.comp = { a: prev.id, b: carga.id }; ir('hist'); };
   const COLS = V.tablaCampos.map(k => V.campos.find(c => c[0] === k)).concat(P ? [['_cam','Cambio vs. anterior']] : []);
   if(!S.sortK) S.sortK = 'fam';
   $('th').innerHTML = COLS.map(c => `<th class="s" data-k="${c[0]}">${c[1]} ⇅</th>`).join('');
@@ -527,93 +554,18 @@ function descargarCSV(cols, filas, extra, nombre){
    8. HISTORIA
    ===================================================================== */
 async function verHistoria(){
-  const M = $('main'); const subs = [['evol','Evolución'],['cargas','Reportes cargados'],['comp','Comparar reportes'],['clave','Historia de un código']];
-  M.innerHTML = `<div class="subtabs" id="hsub">${subs.map(s => `<button type="button" data-s="${s[0]}" class="${ST.histSub===s[0]?'on':''}">${s[1]}</button>`).join('')}</div><div id="hBody"></div>`;
-  $('hsub').onclick = e => { const b = e.target.closest('button'); if(!b) return; ST.histSub = b.dataset.s; verHistoria(); };
-  const B = $('hBody');
-  if(!vigentes().length && ST.histSub !== 'cargas'){ B.innerHTML = '<div class="card">Aún no hay reportes cargados.</div>'; return; }
-  ({ evol: histEvol, cargas: histCargas, comp: histComp, clave: histClave })[ST.histSub](B);
-}
-
-function histEvol(B){
-  const V = vista(); const cs = vigentes().slice(0, 30).reverse();
-  const dest = V.destacado;
-  const mx = Math.max(1, ...cs.map(c => c.total)), H = 230, b = 34, W = Math.max(900, cs.length*58), w = Math.min(W/cs.length, 90), x0 = (W - w*cs.length)/2;
-  const svg = `<svg width="100%" style="max-height:300px" viewBox="0 0 ${W} ${H+10}" preserveAspectRatio="xMidYMid meet">` + cs.map((c,i) => {
-      const h = (H-b-26)*c.total/mx, x = x0+i*w+w*.18, y = H-b-h, sf = dest ? dest(c).v : 0, hs = (H-b-26)*sf/mx;
-      return `<g class="col" data-id="${c.id}"><rect x="${x}" y="${y}" width="${w*.64}" height="${h}" rx="3" fill="#4D4D4F"><title>${fmtF(c.fecha_reporte)}: ${c.total} registros</title></rect>
-        ${dest ? `<rect x="${x}" y="${y}" width="${w*.64}" height="${hs}" rx="3" fill="#E30613"><title>${dest(c).l}: ${sf}</title></rect>` : ''}
-        <text x="${x+w*.32}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">${c.total}</text>
-        <text x="${x+w*.32}" y="${H-b+15}" text-anchor="middle" font-size="10.5" fill="#555">${fmtF(c.fecha_reporte).slice(0,5)}</text>
-        <text x="${x+w*.32}" y="${H-b+28}" text-anchor="middle" font-size="9.5" fill="#999">${c.fecha_reporte.slice(0,4)}</text></g>`; }).join('')
-    + `<line x1="0" x2="${W}" y1="${H-b}" y2="${H-b}" stroke="#ccc"/></svg>`;
-  let html = `<div class="card"><h2>Registros por reporte</h2>${svg}
-    <div class="note"><span class="pill" style="background:#4D4D4F;color:#fff">Total</span> ${dest ? `<span class="pill" style="background:#E30613;color:#fff">${dest(cs[0]).l}</span>` : ''} · Clic en una columna para abrir ese reporte en el dashboard. Se muestran los últimos ${cs.length} reportes.</div></div>`;
-  if(ST.tab === 'suplencia'){
-    const ult = vigentes().slice(0, 12).reverse();
-    const heat = (titulo, key, orden) => {
-      const keys = [...new Set(ult.flatMap(c => Object.keys(c.resumen?.[key] || {})))].sort(orden || ((a,b) => a.localeCompare(b)));
-      const mxv = Math.max(1, ...ult.flatMap(c => Object.values(c.resumen?.[key] || {})));
-      return `<div class="card"><h2>${titulo}</h2><div class="tw"><table class="heat"><thead><tr><th>${key==='por_mot'?'Motivo':key==='por_rec'?'Fecha recuperación':'Familia'}</th>${ult.map(c => `<th class="num">${fmtF(c.fecha_reporte).slice(0,5)}<br><small>${c.fecha_reporte.slice(0,4)}</small></th>`).join('')}</tr></thead><tbody>
-        ${keys.map(k => `<tr><td>${esc(k)}</td>${ult.map(c => { const v = c.resumen?.[key]?.[k] || 0; return `<td class="h" style="background:rgba(227,6,19,${v ? .08 + .55*v/mxv : 0});color:${v/mxv>.6?'#fff':'#333'}">${v || ''}</td>`; }).join('')}</tr>`).join('')}
-        </tbody></table></div></div>`; };
-    html += heat('Evolución por motivo', 'por_mot') + heat('Evolución por fecha de recuperación', 'por_rec', (a,b) => rk(a)-rk(b)) + heat('Evolución por familia', 'por_fam');
-  }
-  B.innerHTML = html;
-  B.querySelectorAll('g.col').forEach(g => g.onclick = () => { ST.carga = +g.dataset.id; ir('dash'); });
-}
-
-function histCargas(B){
-  const V = vista(); const adm = ST.ses.rol === 'admin';
-  B.innerHTML = `<div class="card"><h2>Reportes cargados</h2><div class="tw"><table><thead><tr><th>Fecha reporte</th><th>Archivo</th><th>Subido por</th><th>Fecha de carga</th><th class="num">Registros</th>${V.destacado?`<th class="num">${V.destacado(ST.cargas[0]||{}).l}</th>`:''}<th class="num">Nuevos</th><th class="num">Salieron</th><th>Nota</th><th></th></tr></thead><tbody>
-    ${ST.cargas.map(c => `<tr style="${c.anulada?'opacity:.55':''}"><td><b>${fmtF(c.fecha_reporte)}</b>${c.anulada?' <span class="pill p-sf">Anulada</span>':''}</td><td>${esc(c.archivo)}</td><td>${esc(c.subido_nombre||c.subido_por)}</td><td>${fmtFH(c.creado)}</td><td class="num">${c.total}</td>
-      ${V.destacado?`<td class="num">${V.destacado(c).v}</td>`:''}<td class="num">${c.nuevos ?? '–'}</td><td class="num">${c.salieron ?? '–'}</td><td>${esc(c.nota)}${c.anulada?`<br><small>Motivo anulación: ${esc(c.anulada_motivo)}</small>`:''}</td>
-      <td style="white-space:nowrap">${c.anulada ? '' : `<button class="lnk" type="button" data-ver="${c.id}">Ver</button>`}${adm ? `<button class="lnk" type="button" data-anu="${c.id}" data-st="${c.anulada?0:1}">${c.anulada?'Restaurar':'Anular'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10">Sin reportes.</td></tr>'}
-    </tbody></table></div><div class="note">Anular quita el reporte del dashboard y de la historia sin borrarlo (por ejemplo, si se subió el archivo equivocado). Solo administradores.</div></div>`;
-  B.onclick = async e => { const v = e.target.dataset.ver, a = e.target.dataset.anu;
+  const V = vista(); const t = tablero(); const B = $('main'); const puede = puedeTab(ST.tab);
+  B.innerHTML = `<div class="card"><h2>Reportes cargados · ${esc(t.nombre)}</h2><div class="tw"><table><thead><tr><th>Fecha reporte</th><th>Archivo</th><th>Subido por</th><th>Fecha de carga</th><th class="num">Registros</th>${V.destacado?`<th class="num">${V.destacado({}).l}</th>`:''}<th class="num">Nuevos</th><th class="num">Salieron</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${vigentes().map((c,i) => `<tr><td><b>${fmtF(c.fecha_reporte)}</b>${i===0?' <span class="pill p-f">Vigente</span>':''}</td><td>${esc(c.archivo)}</td><td>${esc(c.subido_nombre||c.subido_por)}</td><td>${fmtFH(c.creado)}</td><td class="num">${c.total}</td>
+      ${V.destacado?`<td class="num">${V.destacado(c).v}</td>`:''}<td class="num">${c.nuevos ?? '–'}</td><td class="num">${c.salieron ?? '–'}</td><td>${esc(c.nota)}</td>
+      <td style="white-space:nowrap"><button class="lnk" type="button" data-ver="${c.id}">Ver</button>${puede ? `<button class="lnk" type="button" data-del="${c.id}">Eliminar</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10">Aún no hay reportes cargados.</td></tr>'}
+    </tbody></table></div><div class="note">Para ver cualquier fecha en el dashboard use «Ver» o el selector «Reporte». Eliminar borra el reporte definitivamente (por ejemplo, si se subió el archivo equivocado o es una carga repetida); queda registrado en la bitácora.</div></div>`;
+  B.onclick = async e => { const v = e.target.dataset.ver, d = e.target.dataset.del;
     if(v){ ST.carga = +v; ir('dash'); }
-    if(a){ const anular = e.target.dataset.st === '1'; let mot = '';
-      if(anular){ mot = prompt('Motivo de la anulación:'); if(mot === null) return; }
-      try { await rpc('dl_carga_anular', { p_token: ST.tok, p_carga: +a, p_anular: anular, p_motivo: mot }); await recargarCargas(); toast(anular ? 'Reporte anulado' : 'Reporte restaurado'); histCargas(B); }
+    if(d){ const c = ST.cargas.find(x => x.id === +d);
+      if(!confirm(`¿Eliminar definitivamente el reporte del ${fmtF(c.fecha_reporte)} (${c.total} registros, subido por ${c.subido_nombre || c.subido_por})?`)) return;
+      try { await rpc('dl_carga_eliminar', { p_token: ST.tok, p_carga: +d }); delete ST.filas[+d]; await recargarCargas(); await refrescarTableros(); toast('Reporte eliminado'); verHistoria(); }
       catch(err){ toast(msgErr(err), true); } } };
-}
-
-async function histComp(B){
-  const v = vigentes(); if(v.length < 2){ B.innerHTML = '<div class="card">Se necesitan al menos dos reportes para comparar.</div>'; return; }
-  const V = vista(); ST.comp = ST.comp || { a: v[1].id, b: v[0].id };
-  const opt = sel => v.map(c => `<option value="${c.id}" ${c.id===sel?'selected':''}>${fmtF(c.fecha_reporte)} (${c.total})</option>`).join('');
-  B.innerHTML = `<div class="card"><h2>Comparar reportes</h2><div class="formg"><div><label for="cA">Reporte anterior</label><select id="cA">${opt(ST.comp.a)}</select></div>
-    <div><label for="cB">Reporte reciente</label><select id="cB">${opt(ST.comp.b)}</select></div><div><button type="button" id="cGo">Comparar</button></div></div></div><div id="cRes"><div class="loading">Comparando…</div></div>`;
-  $('cGo').onclick = () => { ST.comp = { a: +$('cA').value, b: +$('cB').value }; histComp(B); };
-  const [A, Bf] = await Promise.all([filasDe(ST.comp.a), filasDe(ST.comp.b)]);
-  const k = V.clave, am = new Map(A.map(d => [d[k], d])), bm = new Map(Bf.map(d => [d[k], d]));
-  const nuevos = Bf.filter(d => !am.has(d[k])), salieron = A.filter(d => !bm.has(d[k]));
-  const camb = V.comparar.map(([c,l]) => ({ c, l, rows: Bf.filter(d => am.has(d[k]) && (am.get(d[k])[c] ?? '') !== (d[c] ?? '')).map(d => ({ d, a: am.get(d[k])[c], b: d[c] })) }));
-  const desc = d => d.desc ? ` <span style="color:#777">${esc(d.desc)}</span>` : '';
-  const lista = (t, arr, cls) => `<div class="card"><h2>${t} <span style="color:#777;font-weight:400">(${arr.length})</span></h2>${arr.length ? `<div class="tw" style="max-height:320px"><table><tbody>${arr.map(d => `<tr><td><b class="codlink" data-c="${esc(d[k])}">${esc(d[k])}</b>${desc(d)}</td>${ST.tab==='suplencia'?`<td>${esc(d.mot)}</td><td><span class="pill ${cls}">${esc(d.rec)}</span></td>`:''}</tr>`).join('')}</tbody></table></div>` : '<i>Ninguno</i>'}</div>`;
-  const fa = ST.cargas.find(c => c.id === ST.comp.a), fb = ST.cargas.find(c => c.id === ST.comp.b);
-  $('cRes').innerHTML = `<div class="kpis"><div class="kpi"><div class="l">${fmtF(fa.fecha_reporte)}</div><div class="v">${A.length}</div></div><div class="kpi"><div class="l">${fmtF(fb.fecha_reporte)}</div><div class="v">${Bf.length}</div></div>
-     <div class="kpi"><div class="l">Nuevos</div><div class="v" style="color:#1f5a85">${nuevos.length}</div></div><div class="kpi"><div class="l">Salieron (ya no aparecen)</div><div class="v" style="color:var(--ok)">${salieron.length}</div></div>
-     ${camb.map(x => `<div class="kpi"><div class="l">Cambió ${esc(x.l)}</div><div class="v" style="color:var(--am)">${x.rows.length}</div></div>`).join('')}</div>
-    <div class="grid2">${lista('Nuevos en el reporte reciente', nuevos, 'p-new')}${lista('Salieron de la lista', salieron, 'p-ok')}</div>
-    ${camb.filter(x => x.rows.length).map(x => `<div class="card"><h2>Cambió ${esc(x.l)} <span style="color:#777;font-weight:400">(${x.rows.length})</span></h2><div class="tw" style="max-height:340px"><table><thead><tr><th>Código</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>
-      ${x.rows.map(r => `<tr><td><b class="codlink" data-c="${esc(r.d[k])}">${esc(r.d[k])}</b>${desc(r.d)}</td><td>${esc(r.a)}</td><td><b>${esc(r.b)}</b></td></tr>`).join('')}</tbody></table></div></div>`).join('')}
-    <div class="actions"><button type="button" id="cCsv">Descargar comparación (CSV)</button></div>`;
-  $('cRes').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
-  $('cCsv').onclick = () => { const rows = [...nuevos.map(d => ({ ...d, _t:'Nuevo', _c:'', _a:'', _b:'' })), ...salieron.map(d => ({ ...d, _t:'Salió', _c:'', _a:'', _b:'' })),
-      ...camb.flatMap(x => x.rows.map(r => ({ ...r.d, _t:'Cambio', _c:x.l, _a:r.a, _b:r.b })))];
-    descargarCSV([[k,'Clave'],['desc','Descripción'],['_t','Tipo'],['_c','Campo'],['_a','Antes'],['_b','Ahora']].map(c => c), rows.map(r => ({ ...r })), null, `comparacion_${fa.fecha_reporte}_vs_${fb.fecha_reporte}.csv`); };
-}
-
-function histClave(B){
-  B.innerHTML = `<div class="card"><h2>Historia de un código</h2><div class="sugg" style="max-width:480px"><label for="hq">Código o descripción</label><input id="hq" placeholder="Ej. LG-555102" autocomplete="off"><div class="list hide" id="hl"></div></div>
-    <div class="note">Muestra cómo ha cambiado el código en cada reporte: cuándo entró, cuándo salió y sus cambios de fecha o motivo.</div></div><div id="hRes"></div>`;
-  let t;
-  $('hq').oninput = e => { clearTimeout(t); const q = e.target.value; t = setTimeout(async () => {
-    const r = await rpc('dl_buscar_claves', { p_token: ST.tok, p_tablero: ST.tab, p_q: q }).catch(() => []);
-    $('hl').innerHTML = r.map(x => `<div data-c="${esc(x.clave)}"><b>${esc(x.clave)}</b> ${esc(x.desc || '')}</div>`).join(''); $('hl').classList.toggle('hide', !r.length); }, 250); };
-  $('hq').onkeydown = e => { if(e.key === 'Enter'){ $('hl').classList.add('hide'); historiaClave(e.target.value.trim(), $('hRes')); } };
-  $('hl').onclick = e => { const d = e.target.closest('[data-c]'); if(!d) return; $('hq').value = d.dataset.c; $('hl').classList.add('hide'); historiaClave(d.dataset.c, $('hRes')); };
 }
 
 async function historiaClave(cl, destino){
@@ -732,7 +684,7 @@ async function previsualizar(){
       ${F.slice(0,8).map(d => '<tr>' + V.campos.map(([c]) => `<td>${esc(d[c])}</td>`).join('') + '</tr>').join('')}</tbody></table></div>
     <div class="note">Primeras 8 filas de ${F.length}.</div>
     <div class="actions"><button type="button" id="sOk">Guardar y actualizar dashboard</button><button type="button" class="sec" id="sCancel">Cancelar</button></div><div id="sMsg"></div>`;
-  const chk = () => { const m = mismaFecha(); $('sWarn').innerHTML = m.length ? `<div class="warn">Ya existe un reporte con fecha ${fmtF($('sFecha').value)} (subido por ${esc(m[0].subido_nombre||m[0].subido_por)}). Si guarda, el nuevo pasa a ser el vigente de ese día; un administrador puede anular el anterior.</div>` : ''; };
+  const chk = () => { const m = mismaFecha(); $('sWarn').innerHTML = m.length ? `<div class="warn">Ya existe un reporte con fecha ${fmtF($('sFecha').value)} (subido por ${esc(m[0].subido_nombre||m[0].subido_por)}). Si guarda, el nuevo pasa a ser el vigente de ese día; puede eliminar el anterior en «Reportes cargados».</div>` : ''; };
   $('sFecha').onchange = chk; chk();
   $('sCancel').onclick = verSubir;
   $('sOk').onclick = async () => {
@@ -741,7 +693,7 @@ async function previsualizar(){
     try {
       const r = await rpc('dl_cargar', { p_token: ST.tok, p: { tablero: ST.tab, fecha_reporte: f, archivo: SUB.archivo, nota: $('sNota').value.trim(),
         resumen: V.resumen(F), filas: F.map(d => ({ ...d, _clave: d[k] })) } });
-      ST.carga = r.id; await recargarCargas(); ST.carga = r.id;
+      ST.carga = r.id; await recargarCargas(); ST.carga = r.id; await refrescarTableros();
       toast(`Reporte guardado: ${r.total} registros`); ir('dash');
     } catch(e){ $('sMsg').innerHTML = `<div class="err">${esc(msgErr(e))}</div>`; $('sOk').disabled = false; }
   };
@@ -835,9 +787,9 @@ async function admPin(B){
 async function admBit(B){
   const tipo = admBit.tipo || 'accesos';
   const d = await rpc('dl_admin_bitacora', { p_token: ST.tok, p_tipo: tipo });
-  B.innerHTML = `<div class="card"><div class="tbar"><h2 style="margin:0">Bitácora</h2><div class="seg" id="bt"><button type="button" data-t="accesos" class="${tipo==='accesos'?'on':''}">Ingresos</button><button type="button" data-t="correos" class="${tipo==='correos'?'on':''}">Correos</button></div></div>
+  B.innerHTML = `<div class="card"><div class="tbar"><h2 style="margin:0">Bitácora</h2><div class="seg" id="bt"><button type="button" data-t="accesos" class="${tipo==='accesos'?'on':''}">Actividad</button><button type="button" data-t="correos" class="${tipo==='correos'?'on':''}">Correos</button></div></div>
     <div class="tw"><table>${tipo === 'accesos'
-      ? `<thead><tr><th>Fecha</th><th>Correo</th><th>Rol</th><th>Método</th></tr></thead><tbody>${d.map(x => `<tr><td>${fmtFH(x.fecha)}</td><td>${esc(x.email)}</td><td><span class="rolb ${x.rol}">${x.rol}</span></td><td>${esc(x.evento.replace('ingreso_',''))}</td></tr>`).join('')}</tbody>`
+      ? `<thead><tr><th>Fecha</th><th>Correo</th><th>Rol</th><th>Evento</th></tr></thead><tbody>${d.map(x => `<tr><td>${fmtFH(x.fecha)}</td><td>${esc(x.email)}</td><td><span class="rolb ${x.rol}">${x.rol}</span></td><td>${esc(x.evento.replace('ingreso_',''))}</td></tr>`).join('')}</tbody>`
       : `<thead><tr><th>Fecha</th><th>Para</th><th>Asunto</th><th>Tipo</th><th>Estado</th><th>HTTP</th></tr></thead><tbody>${d.map(x => `<tr><td>${fmtFH(x.fecha)}</td><td>${esc(x.para)}</td><td>${esc(x.asunto)}</td><td>${esc(x.tipo)}</td><td>${esc(x.estado)}</td><td>${x.http ?? '…'}</td></tr>`).join('')}</tbody>`}
     </table></div><div class="note">Últimos 300 ingresos / 200 correos. HTTP 202 = Power Automate recibió el correo.</div></div>`;
   $('bt').onclick = e => { const b = e.target.closest('button'); if(!b) return; admBit.tipo = b.dataset.t; admBit(B); };
@@ -855,9 +807,10 @@ async function admUso(B){
 }
 
 async function admTableros(B){
-  B.innerHTML = `<div class="card"><h2>Tableros</h2><table><thead><tr><th>Código</th><th>Nombre</th><th>Hoja</th><th>Columna clave</th><th>Reportes</th><th>Último</th><th>Estado</th><th>Vista</th></tr></thead><tbody>
-    ${ST.tableros.map(t => `<tr><td><b>${esc(t.codigo)}</b></td><td>${esc(t.nombre)}</td><td>${esc(t.hoja)}</td><td>${esc(t.clave_col)}</td><td>${t.cargas}</td><td>${fmtF(t.ultima)||'—'}</td><td>${t.activo?'Activo':'Inactivo'}</td><td>${VISTAS[t.codigo]?'Personalizada':'Genérica'}</td></tr>`).join('')}</tbody></table>
+  B.innerHTML = `<div class="card"><h2>Tableros</h2><table><thead><tr><th>Código</th><th>Nombre</th><th>Hoja</th><th>Columna clave</th><th>Reportes</th><th>Último</th><th>Estado</th><th>Vista</th><th></th></tr></thead><tbody>
+    ${ST.tableros.map(t => `<tr><td><b>${esc(t.codigo)}</b></td><td>${esc(t.nombre)}</td><td>${esc(t.hoja)}</td><td>${esc(t.clave_col)}</td><td>${t.cargas}</td><td>${fmtF(t.ultima)||'—'}</td><td>${t.activo?'Activo':'Inactivo'}</td><td>${VISTAS[t.codigo]?'Personalizada':'Genérica'}</td><td><button class="lnk" type="button" data-ed="${esc(t.codigo)}">Cambiar nombre</button></td></tr>`).join('')}</tbody></table>
     <div class="note">Para agregar un tablero nuevo se inserta una fila en <b>dl_tableros</b> (hoja, columnas del Excel y columna clave). Funciona de inmediato con la vista genérica (tabla, búsqueda, comparación e historia); los gráficos propios se agregan en la sección VISTAS del index.html.</div></div>`;
+  B.onclick = e => { const c = e.target.dataset.ed; if(c) renombrarTablero(c); };
 }
 
 /* =====================================================================
