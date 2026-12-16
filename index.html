@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dashboards Logística</title>
+<script>
+/* =====================================================================
+   CONFIGURACIÓN  (lo único que normalmente se edita)
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: "https://xwubyhcupjgepqlqthxq.supabase.co",
+  SUPABASE_KEY: "sb_publishable_NTNuTWZnn9Sn-xWKqjfeQA_BpXlP2xP",
+  APP_NOMBRE:   "Dashboards Logística",
+  VERSION:      "1.0",
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
+<style>
+:root{--rojo:#E30613;--rojo2:#A8001A;--rojo-s:#fbe0e3;--gris:#4D4D4F;--gris2:#D9D9DB;--gris3:#8a8a8f;--fondo:#f4f4f5;--ok:#2e7d4f;--ok-s:#e3f2e8;--am:#9a6a00;--am-s:#fdf1d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--fondo);color:#2b2b2b;font-size:14px}
+a{color:var(--rojo)}
+.hide{display:none!important}
+button{padding:8px 14px;border:0;border-radius:6px;background:var(--rojo);color:#fff;cursor:pointer;font-size:13px;font-family:inherit}
+button.sec{background:var(--gris2);color:#222}button.lnk{background:none;color:var(--rojo);padding:4px 6px}
+button:hover{opacity:.9}button:disabled{opacity:.5;cursor:default}
+select,input,textarea{width:100%;padding:8px 9px;border:1px solid #c4c4c8;border-radius:6px;font-size:13px;background:#fff;font-family:inherit}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--rojo);outline-offset:1px}
+label{font-size:12px;color:#555;display:block;margin-bottom:3px;font-weight:600}
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#4D4D4F 0%,#2f2f31 100%)}
+.lbox{background:#fff;border-radius:12px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.lhead{padding:22px 26px 16px;border-bottom:4px solid var(--rojo)}.lhead h1{margin:0;font-size:22px;color:var(--gris)}.lhead p{margin:4px 0 0;color:#777;font-size:13px}
+.ltabs{display:flex}.ltabs button{flex:1;border-radius:0;background:#f4f4f5;color:#555;padding:12px;border-bottom:2px solid transparent;font-weight:600}
+.ltabs button.on{background:#fff;color:var(--rojo);border-bottom-color:var(--rojo)}
+.lbody{padding:20px 26px 24px}.lbody .row{margin-bottom:12px}.lbody button.full{width:100%;padding:11px;font-size:14px}
+.ldesc{font-size:12.5px;color:#666;background:#f7f7f8;border-radius:6px;padding:9px 11px;margin-bottom:14px}
+.codein{font-size:24px;letter-spacing:10px;text-align:center;font-weight:700}
+.msg{font-size:13px;padding:9px 11px;border-radius:6px;margin-top:10px}.msg.err{background:var(--rojo-s);color:var(--rojo2)}.msg.ok{background:var(--ok-s);color:var(--ok)}
+/* ---------- app ---------- */
+header.top{background:var(--gris);color:#fff;padding:10px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:5px solid var(--rojo);position:sticky;top:0;z-index:20}
+header.top h1{margin:0;font-size:18px;white-space:nowrap}
+header.top .sp{flex:1}
+.who{font-size:12px;text-align:right;line-height:1.3}.who b{font-size:13px}
+.rolb{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10.5px;font-weight:700;text-transform:uppercase;background:var(--rojo);color:#fff;margin-left:4px}
+.rolb.visitante{background:#8a8a8f}.rolb.usuario{background:#2e6f9e}
+nav.tabs{background:#fff;border-bottom:1px solid #e4e4e7;padding:0 22px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;position:sticky;top:57px;z-index:19}
+nav.tabs button{background:none;color:#555;border-radius:0;padding:12px 14px;border-bottom:3px solid transparent;font-weight:600}
+nav.tabs button.on{color:var(--rojo);border-bottom-color:var(--rojo)}
+nav.tabs .tsel{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 0}nav.tabs .tsel select{width:auto;min-width:220px}
+main{padding:18px 22px 40px;max-width:1500px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:8px;padding:13px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-top:4px solid var(--gris)}
+.kpi.r{border-top-color:var(--rojo)}.kpi .v{font-size:26px;font-weight:700}.kpi.r .v{color:var(--rojo)}
+.kpi .l{color:#6b6b6b;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}.kpi .s{font-size:12px;color:#444;margin-top:2px}
+.card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--gris)}.card h2:before{content:"";display:inline-block;width:4px;height:14px;background:var(--rojo);margin-right:8px;vertical-align:-2px}
+.card h3{font-size:13.5px;margin:14px 0 8px;color:var(--gris)}
+.snap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:8px;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.snap select{width:auto;min-width:260px}.snap .info{font-size:12.5px;color:#555}.snap .badge-old{background:var(--am-s);color:var(--am);padding:3px 9px;border-radius:10px;font-size:12px;font-weight:600}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.bodegas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed #d4d4d8}
+.bod{border:1px solid #e4e4e7;border-radius:8px;padding:9px 12px}.bod b{display:block;font-size:12.5px;margin-bottom:7px;color:var(--gris)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#fff;color:var(--gris);border:1px solid #c4c4c8;padding:5px 13px;border-radius:16px}
+.seg button.on{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer;border-radius:4px;padding:2px}
+.bar:hover{background:#f6e5e7}.bar.sel{background:#f3d3d7}
+.bar .n{width:38%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{flex:1;background:#eeeef0;border-radius:4px;height:16px}.bar .f{display:block;background:var(--rojo);height:100%;border-radius:4px}
+.bar .c{width:34px;text-align:right;font-weight:600;font-size:12px}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.leg{flex:1;min-width:180px}.leg div{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0;cursor:pointer;padding:2px 4px;border-radius:4px}
+.leg div:hover{background:#f4f4f5}.leg div.sel{background:#f3d3d7}.leg i{width:12px;height:12px;border-radius:3px;flex:none}
+svg text{font-family:Segoe UI,Arial,sans-serif}.col{cursor:pointer}.col:hover{opacity:.8}
+.tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tw{overflow:auto;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:var(--gris);color:#fff;position:sticky;top:0;padding:8px;text-align:left;white-space:nowrap;z-index:1}
+th.s{cursor:pointer}
+td{padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}tr:nth-child(even) td{background:#fafafa}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-sf{background:var(--rojo-s);color:var(--rojo2)}.p-f{background:#ececee;color:#333}
+.p-new{background:#e1ecf6;color:#1f5a85}.p-chg{background:var(--am-s);color:var(--am)}.p-ok{background:var(--ok-s);color:var(--ok)}.p-out{background:#ececee;color:#666;text-decoration:line-through}
+.note{font-size:11.5px;color:#6b6b6b;margin-top:8px}
+.codlink{cursor:pointer;color:var(--gris);text-decoration:underline dotted}.codlink:hover{color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.formg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.drop{border:2px dashed #c4c4c8;border-radius:10px;padding:30px;text-align:center;color:#666;cursor:pointer;background:#fafafa}
+.drop.over{border-color:var(--rojo);background:#fff5f6}
+.stat{display:inline-block;margin:0 14px 8px 0;font-size:13px}.stat b{font-size:18px;color:var(--gris)}
+.warn{background:var(--am-s);color:#6b4a00;border-radius:6px;padding:9px 12px;font-size:13px;margin:8px 0}
+.err{background:var(--rojo-s);color:var(--rojo2);border-radius:6px;padding:9px 12px;font-size:13px;margin:8px 0}
+.okb{background:var(--ok-s);color:var(--ok);border-radius:6px;padding:9px 12px;font-size:13px;margin:8px 0}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.subtabs button{background:#fff;color:var(--gris);border:1px solid #c4c4c8;border-radius:16px;padding:6px 14px}
+.subtabs button.on{background:var(--gris);color:#fff;border-color:var(--gris)}
+.heat td.h{text-align:center;font-weight:600;min-width:44px}
+.sugg{position:relative}.sugg .list{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:30;max-height:260px;overflow:auto}
+.sugg .list div{padding:7px 10px;cursor:pointer;font-size:12.5px}.sugg .list div:hover{background:#f6e5e7}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;z-index:50;overflow:auto}
+#modal .mbox{background:#fff;border-radius:10px;max-width:980px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#modal .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#modal .mh h2{margin:0;font-size:16px;color:var(--gris)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2b2b;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.e{background:var(--rojo2)}
+.loading{padding:30px;text-align:center;color:#777}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400;color:#333;margin:4px 0}.chk input{width:auto}
+.tag{display:inline-block;background:#ececee;border-radius:10px;padding:1px 8px;font-size:11px;margin:1px}
+@media(max-width:700px){header.top{padding:10px 14px}main{padding:14px 12px 30px}nav.tabs{padding:0 10px;top:auto;position:static}nav.tabs .tsel{margin-left:0;width:100%}nav.tabs .tsel select{flex:1}.who{text-align:left}}
+@media print{header.top,nav.tabs,.snap select,button{display:none!important}.card{box-shadow:none}}
+</style></head><body>
+
+<!-- ============================ LOGIN ============================ -->
+<section id="login" class="hide">
+ <div class="lbox">
+  <div class="lhead"><h1 id="lApp">Dashboards Logística</h1><p>Ingrese con su correo corporativo</p></div>
+  <div class="ltabs"><button type="button" id="ltV" class="on">Visitante</button><button type="button" id="ltU">Usuario</button></div>
+  <div class="lbody">
+   <div class="ldesc" id="lDesc"></div>
+   <div id="lPaso1">
+    <div class="row"><label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="email" placeholder="nombre@legrand.com"></div>
+    <button class="full" id="lEnviar" type="button">Enviar código</button>
+    <div style="text-align:center;margin-top:10px" id="lPinWrap" class="hide"><button class="lnk" id="lPinLink" type="button">Ingresar con PIN de administrador</button></div>
+   </div>
+   <div id="lPaso2" class="hide">
+    <div class="row"><label for="lCodigo">Código de 6 dígitos enviado a <span id="lEmailTxt"></span></label><input id="lCodigo" class="codein" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <button class="full" id="lVerificar" type="button">Ingresar</button>
+    <div style="display:flex;justify-content:space-between;margin-top:10px"><button class="lnk" id="lVolver" type="button">← Cambiar correo</button><button class="lnk" id="lReenviar" type="button">Reenviar código</button></div>
+   </div>
+   <div id="lPaso3" class="hide">
+    <div class="row"><label for="lEmailPin">Correo de administrador</label><input id="lEmailPin" type="email" autocomplete="username"></div>
+    <div class="row"><label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    <button class="full" id="lEntrarPin" type="button">Ingresar con PIN</button>
+    <div style="text-align:center;margin-top:10px"><button class="lnk" id="lVolver2" type="button">← Ingresar con código</button></div>
+   </div>
+   <div id="lPaso4" class="hide">
+    <div class="ldesc">Está usando el PIN temporal. Defina su PIN personal (6 a 10 dígitos) para continuar.</div>
+    <div class="row"><label for="lPinN1">PIN nuevo</label><input id="lPinN1" type="password" inputmode="numeric" autocomplete="new-password"></div>
+    <div class="row"><label for="lPinN2">Repita el PIN</label><input id="lPinN2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+    <button class="full" id="lGuardarPin" type="button">Guardar y entrar</button>
+   </div>
+   <div id="lMsg"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================= APP ============================= -->
+<section id="app" class="hide">
+ <header class="top">
+  <h1 id="hApp">Dashboards Logística</h1>
+  <div class="sp"></div>
+  <div class="who"><b id="hNombre"></b><span id="hRol" class="rolb"></span><br><span id="hExpira" style="opacity:.8"></span></div>
+  <button class="sec" id="hSalir" type="button">Salir</button>
+ </header>
+ <nav class="tabs" id="nav">
+  <button type="button" data-v="dash" class="on">Dashboard</button>
+  <button type="button" data-v="hist">Historia</button>
+  <button type="button" data-v="subir" id="navSubir">Subir reporte</button>
+  <button type="button" data-v="admin" id="navAdmin">Administración</button>
+  <div class="tsel"><label for="selTab" style="margin:0">Tablero</label><select id="selTab"></select></div>
+ </nav>
+ <main id="main"></main>
+</section>
+
+<div id="modal" class="hide"><div class="mbox"><div class="mh"><h2 id="mTit"></h2><button class="sec" id="mCerrar" type="button">Cerrar</button></div><div id="mBody"></div></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. UTILIDADES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtF = iso => { if(!iso) return ''; const [y,m,d] = String(iso).slice(0,10).split('-'); return `${d}/${m}/${y}`; };
+const fmtFH = iso => { if(!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('es-CR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'}); };
+const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+const fmtBytes = b => b > 1048576 ? (b/1048576).toFixed(1)+' MB' : (b/1024).toFixed(0)+' KB';
+const LS = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+             set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+             del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+let mem = {}; // respaldo si localStorage no está disponible
+
+function toast(t, err){ const e = $('toast'); e.textContent = t; e.className = err ? 'e' : ''; clearTimeout(toast.t); toast.t = setTimeout(()=>e.className='hide', 3800); }
+function modal(tit, html){ $('mTit').textContent = tit; $('mBody').innerHTML = html; $('modal').classList.remove('hide'); }
+$('mCerrar').onclick = () => $('modal').classList.add('hide');
+$('modal').addEventListener('click', e => { if(e.target.id === 'modal') $('modal').classList.add('hide'); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('modal').classList.add('hide'); });
+
+const ERR = {
+  DOMINIO_NO_PERMITIDO: 'Solo se permiten correos corporativos autorizados.',
+  NO_REGISTRADO: 'Este correo no tiene perfil de usuario. Ingrese como visitante o pida acceso al administrador.',
+  CORREO_NO_CONFIGURADO: 'El envío de correos aún no está configurado. Contacte al administrador.',
+  DEMASIADOS_INTENTOS: 'Demasiadas solicitudes de código. Espere 15 minutos.',
+  CODIGO_VENCIDO: 'El código venció o ya se usó. Pida uno nuevo.',
+  CODIGO_BLOQUEADO: 'Demasiados intentos con este código. Pida uno nuevo.',
+  CODIGO_INCORRECTO: 'Código incorrecto.',
+  PIN_INCORRECTO: 'Correo o PIN incorrecto.', PIN_BLOQUEADO: 'PIN bloqueado 15 minutos por intentos fallidos.',
+  PIN_FORMATO: 'El PIN debe tener de 6 a 10 dígitos.', PIN_DEBIL: 'Ese PIN es demasiado simple.',
+  SESION_INVALIDA: 'Su sesión terminó. Ingrese de nuevo.', SIN_PERMISO: 'No tiene permiso para esta acción.',
+  SIN_FILAS: 'El archivo no tiene filas válidas.', FECHA_INVALIDA: 'Fecha de reporte inválida.',
+  TABLERO_INVALIDO: 'Tablero inválido o inactivo.', NO_ENCONTRADO: 'No se encontró el registro.',
+  NO_PUEDE_QUITARSE_ADMIN: 'No puede quitarse el rol de administrador ni desactivarse a usted mismo.',
+  DOMINIOS_VACIO: 'Debe haber al menos un dominio permitido.', HORAS_INVALIDAS: 'Las horas de sesión deben estar entre 1 y 2160.',
+  MINUTOS_INVALIDOS: 'La vigencia del código debe estar entre 3 y 60 minutos.', SECRETO_CORTO: 'El secreto debe tener al menos 12 caracteres.',
+  DOMINIO_PROPIO_FUERA: 'Su propio dominio debe seguir permitido.', MINIMO_30_DIAS: 'Mínimo 30 días.',
+};
+const msgErr = e => ERR[e.message] || ('Error: ' + e.message);
+
+/* =====================================================================
+   2. SUPABASE (solo funciones RPC; las tablas están cerradas)
+   ===================================================================== */
+const BASE = CONFIG.SUPABASE_URL.replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+async function rpc(fn, args = {}){
+  let r;
+  try {
+    r = await fetch(`${BASE}/rest/v1/rpc/${fn}`, { method:'POST',
+      headers:{ apikey: CONFIG.SUPABASE_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+  } catch(e){ throw new Error('SIN_CONEXION'); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch(e){ j = t; }
+  if(!r.ok){
+    const m = (j && j.message) || ('HTTP_' + r.status);
+    if(m === 'SESION_INVALIDA' && fn !== 'dl_sesion'){ cerrarLocal(); mostrarLogin(ERR.SESION_INVALIDA); }
+    throw new Error(m);
+  }
+  return j;
+}
+ERR.SIN_CONEXION = 'No hay conexión con el servidor.';
+
+/* =====================================================================
+   3. ESTADO
+   ===================================================================== */
+const ST = { tok:null, ses:null, tableros:[], tab:null, cargas:[], carga:null, filas:{}, vista:'dash',
+             dash:{ q:'', f:{}, seg:{}, sortK:null, sortA:true }, histSub:'evol', adminSub:'usuarios' };
+const tablero = () => ST.tableros.find(t => t.codigo === ST.tab);
+const vigentes = () => ST.cargas.filter(c => !c.anulada);  // orden: más reciente primero
+async function filasDe(id){ if(!ST.filas[id]) ST.filas[id] = await rpc('dl_carga_filas', { p_token: ST.tok, p_carga: id }); return ST.filas[id]; }
+function cargaAnterior(id){ const v = vigentes(); const i = v.findIndex(c => c.id === id); return i >= 0 ? v[i+1] || null : null; }
+
+/* =====================================================================
+   4. VISTAS POR TABLERO
+   Cada tablero (fila en dl_tableros) puede tener una vista propia aquí.
+   Si no tiene, se usa la vista genérica (tabla + búsqueda + comparación).
+   ===================================================================== */
+function rk(r){ if(!r || r === 'Sin fecha') return 99999; const p = norm(r).replace('setiembre','septiembre').split(/\s+/); const m = MES.indexOf(p[0]); return (+p[1] || 0)*100 + (m < 0 ? 50 : m); }
+const CS_PAL = ['#E30613','#4D4D4F','#9a9a9f','#e8737f','#5c5c60','#c9c9cd','#a8001a','#d4d4d8','#f2a6ad','#2b2b2b'];
+
+const VISTAS = {
+  suplencia: {
+    clave: 'cod',
+    campos: [['cod','Código'],['desc','Descripción'],['fam','Familia'],['prov','Proveedor'],['mot','Motivo'],['rec','Fecha recuperación'],['bt','Bodega BT'],['co','Bodega CO'],['categoria','Categoría'],['estatus','Estatus de vida']],
+    tablaCampos: ['cod','desc','fam','prov','mot','rec','bt','co'],
+    comparar: [['rec','Fecha recuperación'],['mot','Motivo'],['bt','Bodega BT'],['co','Bodega CO']],
+    normalizar(r){ if(!r.rec) r.rec = 'Sin fecha'; return r; },
+    resumen(filas){
+      const c = k => filas.reduce((m,d) => (m[d[k]] = (m[d[k]]||0)+1, m), {});
+      return { sin_fecha: filas.filter(d => d.rec === 'Sin fecha').length, por_mot: c('mot'), por_rec: c('rec'), por_fam: c('fam') };
+    },
+    destacado: c => ({ v: c.resumen?.sin_fecha ?? 0, l: 'Sin fecha' }),
+    dashboard: dashSuplencia,
+  },
+};
+const vista = () => VISTAS[ST.tab] || vistaGenerica();
+function vistaGenerica(){
+  const t = tablero(); const cols = Object.values(t?.columnas || {}); const cl = (t?.columnas || {})[t?.clave_col] || cols[0];
+  return { clave: cl, campos: cols.map(c => [c, c]), tablaCampos: cols, comparar: cols.filter(c => c !== cl).map(c => [c,c]),
+           normalizar: r => r, resumen: () => ({}), destacado: null, dashboard: dashGenerico };
+}
+
+/* =====================================================================
+   5. LOGIN
+   ===================================================================== */
+let lModo = 'visitante';
+const DESC = {
+  visitante: 'Consulte los dashboards y su historia. Le enviaremos un código a su correo corporativo para confirmar su identidad; no necesita cuenta.',
+  usuario: 'Para usuarios con perfil asignado: suben los reportes de Excel y actualizan los dashboards. Si no tiene perfil, ingrese como visitante.',
+};
+function lMsg(t, ok){ $('lMsg').innerHTML = t ? `<div class="msg ${ok?'ok':'err'}">${esc(t)}</div>` : ''; }
+function lPaso(n){ [1,2,3,4].forEach(i => $('lPaso'+i).classList.toggle('hide', i !== n)); }
+function lSetModo(m){ lModo = m; $('ltV').classList.toggle('on', m==='visitante'); $('ltU').classList.toggle('on', m==='usuario');
+  $('lDesc').textContent = DESC[m]; $('lPinWrap').classList.toggle('hide', m !== 'usuario'); lPaso(1); lMsg(''); }
+$('ltV').onclick = () => lSetModo('visitante'); $('ltU').onclick = () => lSetModo('usuario');
+function mostrarLogin(msg){ $('app').classList.add('hide'); $('login').classList.remove('hide'); lSetModo(LS.get('dl_modo') || 'visitante');
+  const em = LS.get('dl_email'); if(em) { $('lEmail').value = em; $('lEmailPin').value = em; } if(msg) lMsg(msg); }
+
+async function enviarCodigo(){
+  const em = $('lEmail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return lMsg('Escriba un correo válido.');
+  $('lEnviar').disabled = $('lReenviar').disabled = true; lMsg('');
+  try { const r = await rpc('dl_solicitar_codigo', { p_email: em, p_modo: lModo });
+    LS.set('dl_email', em); LS.set('dl_modo', lModo); $('lEmailTxt').textContent = em; lPaso(2); $('lCodigo').value = ''; $('lCodigo').focus();
+    lMsg(`Código enviado. Vence en ${r.minutos} minutos. Revise también la carpeta de correo no deseado.`, true);
+  } catch(e){ lMsg(msgErr(e)); }
+  $('lEnviar').disabled = $('lReenviar').disabled = false;
+}
+async function verificar(){
+  const c = $('lCodigo').value.replace(/\D/g,''); if(c.length !== 6) return lMsg('El código tiene 6 dígitos.');
+  $('lVerificar').disabled = true;
+  try { const r = await rpc('dl_verificar_codigo', { p_email: $('lEmail').value.trim().toLowerCase(), p_codigo: c, p_modo: lModo }); await iniciar(r.token); }
+  catch(e){ lMsg(msgErr(e)); }
+  $('lVerificar').disabled = false;
+}
+async function entrarPin(){
+  $('lEntrarPin').disabled = true;
+  try { const r = await rpc('dl_login_pin', { p_email: $('lEmailPin').value.trim().toLowerCase(), p_pin: $('lPin').value });
+    $('lPin').value = '';
+    if(r.pin_temporal){ ST.tok = r.token; lPaso(4); lMsg(''); } else await iniciar(r.token);
+  } catch(e){ lMsg(msgErr(e)); }
+  $('lEntrarPin').disabled = false;
+}
+async function guardarPinInicial(){
+  const a = $('lPinN1').value, b = $('lPinN2').value; if(a !== b) return lMsg('Los PIN no coinciden.');
+  try { await rpc('dl_cambiar_pin', { p_token: ST.tok, p_pin: a }); await iniciar(ST.tok); } catch(e){ lMsg(msgErr(e)); }
+}
+$('lEnviar').onclick = enviarCodigo; $('lReenviar').onclick = enviarCodigo; $('lVerificar').onclick = verificar;
+$('lVolver').onclick = () => { lPaso(1); lMsg(''); };
+$('lPinLink').onclick = () => { $('lEmailPin').value = $('lEmail').value; lPaso(3); lMsg(''); };
+$('lVolver2').onclick = () => { lPaso(1); lMsg(''); };
+$('lEntrarPin').onclick = entrarPin; $('lGuardarPin').onclick = guardarPinInicial;
+$('lEmail').addEventListener('keydown', e => e.key === 'Enter' && enviarCodigo());
+$('lCodigo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,6); if(e.target.value.length === 6) verificar(); });
+$('lPin').addEventListener('keydown', e => e.key === 'Enter' && entrarPin());
+$('lPinN2').addEventListener('keydown', e => e.key === 'Enter' && guardarPinInicial());
+
+function cerrarLocal(){ ST.tok = null; ST.ses = null; LS.del('dl_tok'); ST.filas = {}; }
+$('hSalir').onclick = async () => { try { await rpc('dl_salir', { p_token: ST.tok }); } catch(e){} cerrarLocal(); mostrarLogin(); };
+
+async function iniciar(tok){
+  ST.tok = tok;
+  ST.ses = await rpc('dl_sesion', { p_token: tok });
+  LS.set('dl_tok', tok);
+  ST.tableros = (await rpc('dl_tableros_lista', { p_token: tok })).filter(t => t.activo || ST.ses.rol === 'admin');
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  $('hNombre').textContent = ST.ses.nombre || ST.ses.email;
+  $('hRol').textContent = ST.ses.rol; $('hRol').className = 'rolb ' + ST.ses.rol;
+  $('hExpira').textContent = 'Sesión hasta ' + fmtFH(ST.ses.expira);
+  $('navSubir').classList.toggle('hide', !(ST.ses.tableros_carga || []).length);
+  $('navAdmin').classList.toggle('hide', ST.ses.rol !== 'admin');
+  $('selTab').innerHTML = ST.tableros.map(t => `<option value="${esc(t.codigo)}">${esc(t.nombre)}${t.activo?'':' (inactivo)'}</option>`).join('');
+  const pref = LS.get('dl_tab'); ST.tab = ST.tableros.some(t => t.codigo === pref) ? pref : ST.tableros[0]?.codigo;
+  $('selTab').value = ST.tab || '';
+  $('selTab').parentElement.classList.toggle('hide', ST.tableros.length < 2);
+  await cambiarTablero(ST.tab);
+  // vigilar el vencimiento de la sesión
+  clearInterval(iniciar.t); iniciar.t = setInterval(() => { if(ST.ses && new Date(ST.ses.expira) < new Date()){ cerrarLocal(); mostrarLogin(ERR.SESION_INVALIDA); } }, 60000);
+}
+
+/* =====================================================================
+   6. NAVEGACIÓN
+   ===================================================================== */
+$('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(b) ir(b.dataset.v); });
+$('selTab').onchange = e => cambiarTablero(e.target.value);
+async function cambiarTablero(cod){
+  ST.tab = cod; LS.set('dl_tab', cod); ST.carga = null; ST.cargas = []; ST.dash = { q:'', f:{}, seg:{}, sortK:null, sortA:true };
+  if(!cod){ $('main').innerHTML = '<div class="card">No hay tableros activos.</div>'; return; }
+  await recargarCargas(); ir(ST.vista);
+}
+async function recargarCargas(){
+  ST.cargas = await rpc('dl_cargas_lista', { p_token: ST.tok, p_tablero: ST.tab });
+  if(!ST.carga || !vigentes().some(c => c.id === ST.carga)) ST.carga = vigentes()[0]?.id || null;
+}
+function ir(v){
+  if(v === 'subir' && !(ST.ses.tableros_carga || []).length) v = 'dash';
+  if(v === 'admin' && ST.ses.rol !== 'admin') v = 'dash';
+  ST.vista = v;
+  document.querySelectorAll('#nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ({ dash: verDashboard, hist: verHistoria, subir: verSubir, admin: verAdmin })[v]();
+  window.scrollTo(0,0);
+}
+
+/* =====================================================================
+   7. DASHBOARD
+   ===================================================================== */
+async function verDashboard(){
+  const M = $('main'); const t = tablero();
+  if(!vigentes().length){ M.innerHTML = `<div class="card"><h2>${esc(t.nombre)}</h2><p>Aún no hay reportes cargados.</p>${(ST.ses.tableros_carga||[]).includes(ST.tab) ? '<button type="button" onclick="ir(\'subir\')">Subir el primer reporte</button>' : ''}</div>`; return; }
+  M.innerHTML = '<div class="loading">Cargando…</div>';
+  const c = ST.cargas.find(x => x.id === ST.carga); const prev = cargaAnterior(ST.carga);
+  const filas = await filasDe(c.id); const pf = prev ? await filasDe(prev.id) : null;
+  const esUltima = vigentes()[0].id === c.id;
+  M.innerHTML = `<div class="snap"><label for="selCarga" style="margin:0">Reporte</label>
+     <select id="selCarga">${vigentes().map((x,i) => `<option value="${x.id}" ${x.id===c.id?'selected':''}>${fmtF(x.fecha_reporte)}${i===0?' · más reciente':''} (${x.total})</option>`).join('')}</select>
+     <span class="info">Subido por <b>${esc(c.subido_nombre || c.subido_por)}</b> el ${fmtFH(c.creado)}${c.nota ? ' · ' + esc(c.nota) : ''}</span>
+     ${esUltima ? '' : '<span class="badge-old">Está viendo un reporte histórico</span>'}</div><div id="dashBody"></div>`;
+  $('selCarga').onchange = e => { ST.carga = +e.target.value; ST.dash = { q:'', f:{}, seg:{}, sortK:null, sortA:true }; verDashboard(); };
+  vista().dashboard($('dashBody'), filas, pf, c, prev);
+}
+
+function cambiosDe(filas, pf, clave, campos){
+  const m = new Map(); if(!pf) return m;
+  const pm = new Map(pf.map(d => [d[clave], d]));
+  filas.forEach(d => { const p = pm.get(d[clave]); if(!p){ m.set(d[clave], { tipo:'nuevo' }); return; }
+    const ch = campos.filter(([k]) => (p[k] ?? '') !== (d[k] ?? '')).map(([k,l]) => ({ k, l, a: p[k], b: d[k] }));
+    if(ch.length) m.set(d[clave], { tipo:'cambio', ch }); });
+  return m;
+}
+function badgeCambio(x){
+  if(!x) return '';
+  if(x.tipo === 'nuevo') return '<span class="pill p-new">Nuevo</span>';
+  return x.ch.map(c => `<span class="pill p-chg" title="${esc(c.l)}: ${esc(c.a)} → ${esc(c.b)}">${esc(c.l)}: ${esc(c.a)} → ${esc(c.b)}</span>`).join(' ');
+}
+
+function dashSuplencia(el, D, P, carga, prev){
+  const V = VISTAS.suplencia; const S = ST.dash; const t = tablero();
+  const NOM = { bt:'Bodega BT', co:'Bodega CO' };
+  const CH = cambiosDe(D, P, 'cod', V.comparar);
+  const salieron = P ? P.filter(p => !D.some(d => d.cod === p.cod)) : [];
+  const F = ['fam','prov','mot','rec'];
+  const uniq = k => { const u = [...new Set(D.map(d => d[k]))]; return k === 'rec' ? u.sort((a,b) => rk(a)-rk(b)) : u.sort(); };
+  el.innerHTML = `
+  <div class="kpis">
+   <div class="kpi"><div class="l">Códigos afectados</div><div class="v" id="k1"></div><div class="s" id="k1s"></div></div>
+   <div class="kpi r"><div class="l">Sin fecha de recuperación</div><div class="v" id="k2"></div><div class="s" id="k2s"></div></div>
+   <div class="kpi"><div class="l">Motivo principal</div><div class="v" id="k3" style="font-size:15px;padding-top:8px"></div><div class="s" id="k3s"></div></div>
+   <div class="kpi"><div class="l">Recuperación más próxima</div><div class="v" id="k4" style="font-size:20px;padding-top:6px"></div><div class="s" id="k4s"></div></div>
+   <div class="kpi"><div class="l">Vs. reporte anterior</div><div class="v" style="font-size:16px;padding-top:6px">${P ? `<span style="color:#1f5a85">+${[...CH.values()].filter(x=>x.tipo==='nuevo').length} nuevos</span> · <span style="color:var(--ok)">${salieron.length} salieron</span>` : '—'}</div>
+     <div class="s">${P ? `${[...CH.values()].filter(x=>x.tipo==='cambio').length} con cambios · <button class="lnk" type="button" id="verComp" style="font-size:12px;padding:0">ver detalle</button>` : 'Es el primer reporte'}</div></div>
+  </div>
+  <div class="card"><h2>Filtros</h2>
+   <div class="filters">
+    <div><label for="q">Buscar código o descripción</label><input id="q" placeholder="Ej. LG-555 o TOMA" value="${esc(S.q)}"></div>
+    <div><label for="f_fam">Familia Marca</label><select id="f_fam"></select></div>
+    <div><label for="f_prov">Proveedor</label><select id="f_prov"></select></div>
+    <div><label for="f_mot">Motivo</label><select id="f_mot"></select></div>
+    <div><label for="f_rec">Fecha recuperación</label><select id="f_rec"></select></div>
+    <div><label for="f_cam">Cambio vs. anterior</label><select id="f_cam"><option value="">(Todos)</option><option value="nuevo">Nuevos</option><option value="cambio">Con cambios</option><option value="igual">Sin cambios</option></select></div>
+    <div><button class="sec" id="clr" type="button">Limpiar filtros</button></div>
+   </div>
+   <div class="bodegas"><div class="bod"><b>${NOM.bt}</b><div class="seg" id="s_bt"></div></div><div class="bod"><b>${NOM.co}</b><div class="seg" id="s_co"></div></div></div>
+   <div class="note">Tip: haga clic en las barras, columnas o en la leyenda de los gráficos para filtrar. Clic en un código para ver su historia.</div>
+  </div>
+  <div class="charts">
+   <div class="card"><h2>Códigos por familia</h2><div id="c_fam"></div></div>
+   <div class="card"><h2>Códigos por motivo</h2><div id="c_mot" class="donut"></div></div>
+   <div class="card"><h2>Fecha estimada de recuperación</h2><div id="c_rec"></div></div>
+  </div>
+  <div class="card"><div class="tbar"><h2 style="margin:0">Detalle de códigos <span id="cnt" style="color:#6b6b6b;font-weight:400"></span></h2>
+   <button id="exp" type="button">Descargar selección (CSV)</button></div>
+   <div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="note">Las fechas de recuperación son estimadas según información del proveedor y pueden variar; no constituyen un compromiso de entrega.</div></div>`;
+  F.forEach(k => { $('f_'+k).innerHTML = '<option value="">(Todos)</option>' + uniq(k).map(v => `<option>${esc(v)}</option>`).join(''); $('f_'+k).value = S.f[k] || ''; $('f_'+k).onchange = e => { S.f[k] = e.target.value; render(); }; });
+  $('f_cam').value = S.f.cam || ''; $('f_cam').onchange = e => { S.f.cam = e.target.value; render(); }; $('f_cam').disabled = !P;
+  ['bt','co'].forEach(k => { const s = $('s_'+k); s.innerHTML = ['',...uniq(k)].map(v => `<button type="button" data-v="${esc(v)}">${esc(v)||'Todos'}</button>`).join('');
+    s.onclick = e => { const b = e.target.closest('button'); if(!b) return; S.seg[k] = b.dataset.v; render(); }; });
+  $('q').oninput = e => { S.q = e.target.value; render(); };
+  $('clr').onclick = () => { S.q=''; S.f={}; S.seg={}; $('q').value=''; F.forEach(k => $('f_'+k).value=''); $('f_cam').value=''; render(); };
+  if($('verComp')) $('verComp').onclick = () => { ST.histSub = 'comp'; ST.comp = { a: prev.id, b: carga.id }; ir('hist'); };
+  const COLS = V.tablaCampos.map(k => V.campos.find(c => c[0] === k)).concat(P ? [['_cam','Cambio vs. anterior']] : []);
+  if(!S.sortK) S.sortK = 'fam';
+  $('th').innerHTML = COLS.map(c => `<th class="s" data-k="${c[0]}">${c[1]} ⇅</th>`).join('');
+  $('th').onclick = e => { const k = e.target.dataset.k; if(!k || k === '_cam') return; S.sortA = S.sortK === k ? !S.sortA : true; S.sortK = k; render(); };
+  const toggle = (k,v) => { S.f[k] = S.f[k] === v ? '' : v; $('f_'+k).value = S.f[k]; render(); };
+  const count = (r,k) => r.reduce((m,d) => (m[d[k]] = (m[d[k]]||0)+1, m), {});
+  let cur = [];
+  function filt(){ const q = S.q.trim().toLowerCase();
+    return D.filter(d => F.every(k => !S.f[k] || d[k] === S.f[k]) && (!S.seg.bt || d.bt === S.seg.bt) && (!S.seg.co || d.co === S.seg.co)
+      && (!S.f.cam || (S.f.cam === 'igual' ? !CH.has(d.cod) : CH.get(d.cod)?.tipo === S.f.cam))
+      && (!q || d.cod.toLowerCase().includes(q) || (d.desc||'').toLowerCase().includes(q))); }
+  function barsH(r){ const e = Object.entries(count(r,'fam')).sort((a,b) => b[1]-a[1]); const mx = Math.max(1, ...e.map(x => x[1]));
+    $('c_fam').innerHTML = e.length ? e.map(([n,c]) => `<div class="bar ${S.f.fam===n?'sel':''}" data-v="${esc(n)}" title="${esc(n)}"><span class="n">${esc(n)}</span><span class="t"><span class="f" style="width:${c/mx*100}%"></span></span><span class="c">${c}</span></div>`).join('') : '<i>Sin datos</i>';
+    $('c_fam').querySelectorAll('.bar').forEach(b => b.onclick = () => toggle('fam', b.dataset.v)); }
+  function donut(r){ const e = Object.entries(count(r,'mot')).sort((a,b) => b[1]-a[1]); const n = r.length;
+    if(!n){ $('c_mot').innerHTML = '<i>Sin datos</i>'; return; }
+    let a = -Math.PI/2, R = 70, ri = 44, cx = 85, cy = 85, p = '';
+    e.forEach(([k,c],i) => { const ang = c/n*2*Math.PI, col = CS_PAL[i % CS_PAL.length];
+      if(c === n) p += `<circle cx="${cx}" cy="${cy}" r="${(R+ri)/2}" fill="none" stroke="${col}" stroke-width="${R-ri}" class="col" data-v="${esc(k)}"/>`;
+      else { const a2 = a+ang, L = ang > Math.PI ? 1 : 0, P2 = (rr,t) => `${cx+rr*Math.cos(t)},${cy+rr*Math.sin(t)}`;
+        p += `<path class="col" data-v="${esc(k)}" d="M${P2(R,a)} A${R},${R} 0 ${L} 1 ${P2(R,a2)} L${P2(ri,a2)} A${ri},${ri} 0 ${L} 0 ${P2(ri,a)}Z" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${esc(k)}: ${c}</title></path>`; }
+      a += ang; });
+    $('c_mot').innerHTML = `<svg width="170" height="170" viewBox="0 0 170 170">${p}<text x="85" y="82" text-anchor="middle" font-size="24" font-weight="700" fill="#4D4D4F">${n}</text><text x="85" y="100" text-anchor="middle" font-size="11" fill="#777">códigos</text></svg>`
+      + `<div class="leg">${e.map(([k,c],i) => `<div class="${S.f.mot===k?'sel':''}" data-v="${esc(k)}"><i style="background:${CS_PAL[i % CS_PAL.length]}"></i><span style="flex:1">${esc(k)}</span><b>${c}</b>&nbsp;<span style="color:#777">${Math.round(c/n*100)}%</span></div>`).join('')}</div>`;
+    $('c_mot').querySelectorAll('[data-v]').forEach(x => x.onclick = () => toggle('mot', x.dataset.v)); }
+  function cols(r){ const e = Object.entries(count(r,'rec')).sort((a,b) => rk(a[0])-rk(b[0])); if(!e.length){ $('c_rec').innerHTML = '<i>Sin datos</i>'; return; }
+    const mx = Math.max(...e.map(x => x[1])), W = Math.max(320, e.length*62), H = 210, b = 30, w = W/e.length;
+    $('c_rec').innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="xMidYMid meet">` + e.map(([k,c],i) => { const h = (H-b-24)*c/mx, x = i*w+w*.18, y = H-b-h;
+      return `<g class="col" data-v="${esc(k)}"><rect x="${x}" y="${y}" width="${w*.64}" height="${h}" rx="3" fill="${k==='Sin fecha'?'#E30613':'#4D4D4F'}" ${S.f.rec&&S.f.rec!==k?'opacity=".35"':''}><title>${esc(k)}: ${c}</title></rect>
+       <text x="${x+w*.32}" y="${y-5}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">${c}</text>
+       <text x="${x+w*.32}" y="${H-b+16}" text-anchor="middle" font-size="11" fill="#555">${esc(k)}</text></g>`; }).join('') + `<line x1="0" x2="${W}" y1="${H-b}" y2="${H-b}" stroke="#ccc"/></svg>`;
+    $('c_rec').querySelectorAll('g.col').forEach(g => g.onclick = () => toggle('rec', g.dataset.v)); }
+  function render(){ const r = filt(), n = r.length;
+    ['bt','co'].forEach(k => $('s_'+k).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.seg[k]||''))));
+    $('k1').textContent = n; $('k1s').textContent = `${new Set(r.map(d => d.fam)).size} familias · ${new Set(r.map(d => d.prov)).size} proveedores`;
+    const sf = r.filter(d => d.rec === 'Sin fecha').length; $('k2').textContent = sf; $('k2s').textContent = n ? `${Math.round(sf/n*100)}% del total filtrado` : '';
+    const mm = Object.entries(count(r,'mot')).sort((a,b) => b[1]-a[1])[0]; $('k3').textContent = mm ? mm[0] : '–'; $('k3s').textContent = mm ? `${mm[1]} códigos (${Math.round(mm[1]/n*100)}%)` : '';
+    const wf = r.filter(d => d.rec !== 'Sin fecha').sort((a,b) => rk(a.rec)-rk(b.rec)); $('k4').textContent = wf.length ? wf[0].rec : '–'; $('k4s').textContent = wf.length ? `${wf.filter(d => d.rec === wf[0].rec).length} códigos` : '';
+    barsH(r); donut(r); cols(r);
+    r.sort((a,b) => { const x = a[S.sortK] ?? '', y = b[S.sortK] ?? ''; const c = S.sortK === 'rec' ? rk(x)-rk(y) : String(x).localeCompare(String(y)); return S.sortA ? c : -c; });
+    $('cnt').textContent = `(${n} de ${D.length})`;
+    $('tb').innerHTML = r.map(d => '<tr>' + COLS.map(([k]) => `<td>${k==='_cam' ? badgeCambio(CH.get(d.cod)) : k==='rec' ? `<span class="pill ${d.rec==='Sin fecha'?'p-sf':'p-f'}">${esc(d.rec)}</span>` : k==='cod' ? `<b class="codlink" data-c="${esc(d.cod)}">${esc(d.cod)}</b>` : esc(d[k])}</td>`).join('') + '</tr>').join('');
+    cur = r; }
+  $('tb').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
+  $('exp').onclick = () => descargarCSV(COLS.filter(c => c[0] !== '_cam').concat(P ? [['_cam','Cambio vs. anterior']] : []), cur, d => {
+      const x = CH.get(d.cod); return x ? (x.tipo === 'nuevo' ? 'Nuevo' : x.ch.map(c => `${c.l}: ${c.a} -> ${c.b}`).join('; ')) : ''; },
+    `${t.codigo}_${carga.fecha_reporte}_filtrado.csv`);
+  render();
+}
+
+function dashGenerico(el, D, P, carga, prev){
+  const V = vista(); const S = ST.dash; const CH = cambiosDe(D, P, V.clave, V.comparar);
+  el.innerHTML = `<div class="kpis"><div class="kpi"><div class="l">Registros</div><div class="v">${D.length}</div></div>
+    <div class="kpi"><div class="l">Vs. reporte anterior</div><div class="v" style="font-size:16px;padding-top:6px">${P ? `+${[...CH.values()].filter(x=>x.tipo==='nuevo').length} nuevos · ${P.filter(p => !D.some(d => d[V.clave] === p[V.clave])).length} salieron` : '—'}</div></div></div>
+    <div class="card"><div class="tbar"><h2 style="margin:0">Detalle</h2><input id="q" style="max-width:300px" placeholder="Buscar…" value="${esc(S.q)}"><button id="exp" type="button">CSV</button></div>
+    <div class="tw"><table><thead><tr>${V.campos.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>Cambio</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+  let cur = D;
+  const render = () => { const q = S.q.toLowerCase(); cur = D.filter(d => !q || Object.values(d).some(v => String(v).toLowerCase().includes(q)));
+    $('tb').innerHTML = cur.map(d => '<tr>' + V.campos.map(([k]) => `<td>${k===V.clave ? `<b class="codlink" data-c="${esc(d[k])}">${esc(d[k])}</b>` : esc(d[k])}</td>`).join('') + `<td>${badgeCambio(CH.get(d[V.clave]))}</td></tr>`).join(''); };
+  $('q').oninput = e => { S.q = e.target.value; render(); };
+  $('tb').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
+  $('exp').onclick = () => descargarCSV(V.campos, cur, null, `${ST.tab}_${carga.fecha_reporte}.csv`);
+  render();
+}
+
+function descargarCSV(cols, filas, extra, nombre){
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const head = cols.map(c => q(c[1])).join(',');
+  const body = filas.map(d => cols.map(([k]) => q(k === '_cam' ? (extra ? extra(d) : '') : d[k])).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + head + '\n' + body], { type:'text/csv;charset=utf-8' }));
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* =====================================================================
+   8. HISTORIA
+   ===================================================================== */
+async function verHistoria(){
+  const M = $('main'); const subs = [['evol','Evolución'],['cargas','Reportes cargados'],['comp','Comparar reportes'],['clave','Historia de un código']];
+  M.innerHTML = `<div class="subtabs" id="hsub">${subs.map(s => `<button type="button" data-s="${s[0]}" class="${ST.histSub===s[0]?'on':''}">${s[1]}</button>`).join('')}</div><div id="hBody"></div>`;
+  $('hsub').onclick = e => { const b = e.target.closest('button'); if(!b) return; ST.histSub = b.dataset.s; verHistoria(); };
+  const B = $('hBody');
+  if(!vigentes().length && ST.histSub !== 'cargas'){ B.innerHTML = '<div class="card">Aún no hay reportes cargados.</div>'; return; }
+  ({ evol: histEvol, cargas: histCargas, comp: histComp, clave: histClave })[ST.histSub](B);
+}
+
+function histEvol(B){
+  const V = vista(); const cs = vigentes().slice(0, 30).reverse();
+  const dest = V.destacado;
+  const mx = Math.max(1, ...cs.map(c => c.total)), H = 230, b = 34, W = Math.max(900, cs.length*58), w = Math.min(W/cs.length, 90), x0 = (W - w*cs.length)/2;
+  const svg = `<svg width="100%" style="max-height:300px" viewBox="0 0 ${W} ${H+10}" preserveAspectRatio="xMidYMid meet">` + cs.map((c,i) => {
+      const h = (H-b-26)*c.total/mx, x = x0+i*w+w*.18, y = H-b-h, sf = dest ? dest(c).v : 0, hs = (H-b-26)*sf/mx;
+      return `<g class="col" data-id="${c.id}"><rect x="${x}" y="${y}" width="${w*.64}" height="${h}" rx="3" fill="#4D4D4F"><title>${fmtF(c.fecha_reporte)}: ${c.total} registros</title></rect>
+        ${dest ? `<rect x="${x}" y="${y}" width="${w*.64}" height="${hs}" rx="3" fill="#E30613"><title>${dest(c).l}: ${sf}</title></rect>` : ''}
+        <text x="${x+w*.32}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">${c.total}</text>
+        <text x="${x+w*.32}" y="${H-b+15}" text-anchor="middle" font-size="10.5" fill="#555">${fmtF(c.fecha_reporte).slice(0,5)}</text>
+        <text x="${x+w*.32}" y="${H-b+28}" text-anchor="middle" font-size="9.5" fill="#999">${c.fecha_reporte.slice(0,4)}</text></g>`; }).join('')
+    + `<line x1="0" x2="${W}" y1="${H-b}" y2="${H-b}" stroke="#ccc"/></svg>`;
+  let html = `<div class="card"><h2>Registros por reporte</h2>${svg}
+    <div class="note"><span class="pill" style="background:#4D4D4F;color:#fff">Total</span> ${dest ? `<span class="pill" style="background:#E30613;color:#fff">${dest(cs[0]).l}</span>` : ''} · Clic en una columna para abrir ese reporte en el dashboard. Se muestran los últimos ${cs.length} reportes.</div></div>`;
+  if(ST.tab === 'suplencia'){
+    const ult = vigentes().slice(0, 12).reverse();
+    const heat = (titulo, key, orden) => {
+      const keys = [...new Set(ult.flatMap(c => Object.keys(c.resumen?.[key] || {})))].sort(orden || ((a,b) => a.localeCompare(b)));
+      const mxv = Math.max(1, ...ult.flatMap(c => Object.values(c.resumen?.[key] || {})));
+      return `<div class="card"><h2>${titulo}</h2><div class="tw"><table class="heat"><thead><tr><th>${key==='por_mot'?'Motivo':key==='por_rec'?'Fecha recuperación':'Familia'}</th>${ult.map(c => `<th class="num">${fmtF(c.fecha_reporte).slice(0,5)}<br><small>${c.fecha_reporte.slice(0,4)}</small></th>`).join('')}</tr></thead><tbody>
+        ${keys.map(k => `<tr><td>${esc(k)}</td>${ult.map(c => { const v = c.resumen?.[key]?.[k] || 0; return `<td class="h" style="background:rgba(227,6,19,${v ? .08 + .55*v/mxv : 0});color:${v/mxv>.6?'#fff':'#333'}">${v || ''}</td>`; }).join('')}</tr>`).join('')}
+        </tbody></table></div></div>`; };
+    html += heat('Evolución por motivo', 'por_mot') + heat('Evolución por fecha de recuperación', 'por_rec', (a,b) => rk(a)-rk(b)) + heat('Evolución por familia', 'por_fam');
+  }
+  B.innerHTML = html;
+  B.querySelectorAll('g.col').forEach(g => g.onclick = () => { ST.carga = +g.dataset.id; ir('dash'); });
+}
+
+function histCargas(B){
+  const V = vista(); const adm = ST.ses.rol === 'admin';
+  B.innerHTML = `<div class="card"><h2>Reportes cargados</h2><div class="tw"><table><thead><tr><th>Fecha reporte</th><th>Archivo</th><th>Subido por</th><th>Fecha de carga</th><th class="num">Registros</th>${V.destacado?`<th class="num">${V.destacado(ST.cargas[0]||{}).l}</th>`:''}<th class="num">Nuevos</th><th class="num">Salieron</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${ST.cargas.map(c => `<tr style="${c.anulada?'opacity:.55':''}"><td><b>${fmtF(c.fecha_reporte)}</b>${c.anulada?' <span class="pill p-sf">Anulada</span>':''}</td><td>${esc(c.archivo)}</td><td>${esc(c.subido_nombre||c.subido_por)}</td><td>${fmtFH(c.creado)}</td><td class="num">${c.total}</td>
+      ${V.destacado?`<td class="num">${V.destacado(c).v}</td>`:''}<td class="num">${c.nuevos ?? '–'}</td><td class="num">${c.salieron ?? '–'}</td><td>${esc(c.nota)}${c.anulada?`<br><small>Motivo anulación: ${esc(c.anulada_motivo)}</small>`:''}</td>
+      <td style="white-space:nowrap">${c.anulada ? '' : `<button class="lnk" type="button" data-ver="${c.id}">Ver</button>`}${adm ? `<button class="lnk" type="button" data-anu="${c.id}" data-st="${c.anulada?0:1}">${c.anulada?'Restaurar':'Anular'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="10">Sin reportes.</td></tr>'}
+    </tbody></table></div><div class="note">Anular quita el reporte del dashboard y de la historia sin borrarlo (por ejemplo, si se subió el archivo equivocado). Solo administradores.</div></div>`;
+  B.onclick = async e => { const v = e.target.dataset.ver, a = e.target.dataset.anu;
+    if(v){ ST.carga = +v; ir('dash'); }
+    if(a){ const anular = e.target.dataset.st === '1'; let mot = '';
+      if(anular){ mot = prompt('Motivo de la anulación:'); if(mot === null) return; }
+      try { await rpc('dl_carga_anular', { p_token: ST.tok, p_carga: +a, p_anular: anular, p_motivo: mot }); await recargarCargas(); toast(anular ? 'Reporte anulado' : 'Reporte restaurado'); histCargas(B); }
+      catch(err){ toast(msgErr(err), true); } } };
+}
+
+async function histComp(B){
+  const v = vigentes(); if(v.length < 2){ B.innerHTML = '<div class="card">Se necesitan al menos dos reportes para comparar.</div>'; return; }
+  const V = vista(); ST.comp = ST.comp || { a: v[1].id, b: v[0].id };
+  const opt = sel => v.map(c => `<option value="${c.id}" ${c.id===sel?'selected':''}>${fmtF(c.fecha_reporte)} (${c.total})</option>`).join('');
+  B.innerHTML = `<div class="card"><h2>Comparar reportes</h2><div class="formg"><div><label for="cA">Reporte anterior</label><select id="cA">${opt(ST.comp.a)}</select></div>
+    <div><label for="cB">Reporte reciente</label><select id="cB">${opt(ST.comp.b)}</select></div><div><button type="button" id="cGo">Comparar</button></div></div></div><div id="cRes"><div class="loading">Comparando…</div></div>`;
+  $('cGo').onclick = () => { ST.comp = { a: +$('cA').value, b: +$('cB').value }; histComp(B); };
+  const [A, Bf] = await Promise.all([filasDe(ST.comp.a), filasDe(ST.comp.b)]);
+  const k = V.clave, am = new Map(A.map(d => [d[k], d])), bm = new Map(Bf.map(d => [d[k], d]));
+  const nuevos = Bf.filter(d => !am.has(d[k])), salieron = A.filter(d => !bm.has(d[k]));
+  const camb = V.comparar.map(([c,l]) => ({ c, l, rows: Bf.filter(d => am.has(d[k]) && (am.get(d[k])[c] ?? '') !== (d[c] ?? '')).map(d => ({ d, a: am.get(d[k])[c], b: d[c] })) }));
+  const desc = d => d.desc ? ` <span style="color:#777">${esc(d.desc)}</span>` : '';
+  const lista = (t, arr, cls) => `<div class="card"><h2>${t} <span style="color:#777;font-weight:400">(${arr.length})</span></h2>${arr.length ? `<div class="tw" style="max-height:320px"><table><tbody>${arr.map(d => `<tr><td><b class="codlink" data-c="${esc(d[k])}">${esc(d[k])}</b>${desc(d)}</td>${ST.tab==='suplencia'?`<td>${esc(d.mot)}</td><td><span class="pill ${cls}">${esc(d.rec)}</span></td>`:''}</tr>`).join('')}</tbody></table></div>` : '<i>Ninguno</i>'}</div>`;
+  const fa = ST.cargas.find(c => c.id === ST.comp.a), fb = ST.cargas.find(c => c.id === ST.comp.b);
+  $('cRes').innerHTML = `<div class="kpis"><div class="kpi"><div class="l">${fmtF(fa.fecha_reporte)}</div><div class="v">${A.length}</div></div><div class="kpi"><div class="l">${fmtF(fb.fecha_reporte)}</div><div class="v">${Bf.length}</div></div>
+     <div class="kpi"><div class="l">Nuevos</div><div class="v" style="color:#1f5a85">${nuevos.length}</div></div><div class="kpi"><div class="l">Salieron (ya no aparecen)</div><div class="v" style="color:var(--ok)">${salieron.length}</div></div>
+     ${camb.map(x => `<div class="kpi"><div class="l">Cambió ${esc(x.l)}</div><div class="v" style="color:var(--am)">${x.rows.length}</div></div>`).join('')}</div>
+    <div class="grid2">${lista('Nuevos en el reporte reciente', nuevos, 'p-new')}${lista('Salieron de la lista', salieron, 'p-ok')}</div>
+    ${camb.filter(x => x.rows.length).map(x => `<div class="card"><h2>Cambió ${esc(x.l)} <span style="color:#777;font-weight:400">(${x.rows.length})</span></h2><div class="tw" style="max-height:340px"><table><thead><tr><th>Código</th><th>Antes</th><th>Ahora</th></tr></thead><tbody>
+      ${x.rows.map(r => `<tr><td><b class="codlink" data-c="${esc(r.d[k])}">${esc(r.d[k])}</b>${desc(r.d)}</td><td>${esc(r.a)}</td><td><b>${esc(r.b)}</b></td></tr>`).join('')}</tbody></table></div></div>`).join('')}
+    <div class="actions"><button type="button" id="cCsv">Descargar comparación (CSV)</button></div>`;
+  $('cRes').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
+  $('cCsv').onclick = () => { const rows = [...nuevos.map(d => ({ ...d, _t:'Nuevo', _c:'', _a:'', _b:'' })), ...salieron.map(d => ({ ...d, _t:'Salió', _c:'', _a:'', _b:'' })),
+      ...camb.flatMap(x => x.rows.map(r => ({ ...r.d, _t:'Cambio', _c:x.l, _a:r.a, _b:r.b })))];
+    descargarCSV([[k,'Clave'],['desc','Descripción'],['_t','Tipo'],['_c','Campo'],['_a','Antes'],['_b','Ahora']].map(c => c), rows.map(r => ({ ...r })), null, `comparacion_${fa.fecha_reporte}_vs_${fb.fecha_reporte}.csv`); };
+}
+
+function histClave(B){
+  B.innerHTML = `<div class="card"><h2>Historia de un código</h2><div class="sugg" style="max-width:480px"><label for="hq">Código o descripción</label><input id="hq" placeholder="Ej. LG-555102" autocomplete="off"><div class="list hide" id="hl"></div></div>
+    <div class="note">Muestra cómo ha cambiado el código en cada reporte: cuándo entró, cuándo salió y sus cambios de fecha o motivo.</div></div><div id="hRes"></div>`;
+  let t;
+  $('hq').oninput = e => { clearTimeout(t); const q = e.target.value; t = setTimeout(async () => {
+    const r = await rpc('dl_buscar_claves', { p_token: ST.tok, p_tablero: ST.tab, p_q: q }).catch(() => []);
+    $('hl').innerHTML = r.map(x => `<div data-c="${esc(x.clave)}"><b>${esc(x.clave)}</b> ${esc(x.desc || '')}</div>`).join(''); $('hl').classList.toggle('hide', !r.length); }, 250); };
+  $('hq').onkeydown = e => { if(e.key === 'Enter'){ $('hl').classList.add('hide'); historiaClave(e.target.value.trim(), $('hRes')); } };
+  $('hl').onclick = e => { const d = e.target.closest('[data-c]'); if(!d) return; $('hq').value = d.dataset.c; $('hl').classList.add('hide'); historiaClave(d.dataset.c, $('hRes')); };
+}
+
+async function historiaClave(cl, destino){
+  if(!cl) return;
+  const V = vista();
+  const h = await rpc('dl_historia_clave', { p_token: ST.tok, p_tablero: ST.tab, p_clave: cl });
+  const m = new Map(h.map(x => [x.carga_id, x.datos]));
+  const cs = vigentes().slice().reverse();
+  let html;
+  if(!h.length) html = `<p>El código <b>${esc(cl)}</b> no aparece en ningún reporte.</p>`;
+  else {
+    const d0 = h[h.length-1].datos; const desdeIdx = cs.findIndex(c => m.has(c.id));
+    const ult = vigentes()[0]; const enUlt = m.has(ult.id);
+    const campos = V.comparar;
+    let prev = null;
+    const filas = cs.slice(desdeIdx).map(c => { const d = m.get(c.id);
+      const r = `<tr><td>${fmtF(c.fecha_reporte)}</td><td>${d ? '<span class="pill p-sf">En la lista</span>' : '<span class="pill p-ok">No aparece</span>'}</td>
+        ${campos.map(([k]) => { const v = d ? d[k] : ''; const ch = d && prev && (prev[k] ?? '') !== (v ?? ''); return `<td style="${ch?'background:var(--am-s);font-weight:600':''}">${esc(v)}</td>`; }).join('')}</tr>`;
+      if(d) prev = d; return r; }).reverse().join('');
+    html = `<p><b style="font-size:15px">${esc(cl)}</b> ${esc(d0.desc || '')}<br>
+      <span class="tag">Primera vez: ${fmtF(h[0].fecha_reporte)}</span> <span class="tag">Última vez: ${fmtF(h[h.length-1].fecha_reporte)}</span>
+      <span class="tag">Aparece en ${h.length} de ${cs.length - desdeIdx} reportes desde entonces</span>
+      ${enUlt ? '<span class="pill p-sf">Sigue en la lista</span>' : '<span class="pill p-ok">Ya no está en el reporte más reciente</span>'}</p>
+      <div class="tw"><table><thead><tr><th>Reporte</th><th>Estado</th>${campos.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>
+      <div class="note">Resaltado: el valor cambió respecto al reporte anterior en que apareció.</div>`;
+  }
+  if(destino) destino.innerHTML = `<div class="card">${html}</div>`; else modal('Historia del código', html);
+}
+
+/* =====================================================================
+   9. SUBIR REPORTE
+   ===================================================================== */
+let SUB = null;
+function verSubir(){
+  const tabs = ST.tableros.filter(t => (ST.ses.tableros_carga || []).includes(t.codigo));
+  if(!tabs.some(t => t.codigo === ST.tab)){ $('main').innerHTML = '<div class="card">No tiene permiso para subir reportes en este tablero. Cambie de tablero arriba.</div>'; return; }
+  const t = tablero(); SUB = null;
+  $('main').innerHTML = `<div class="card"><h2>Subir reporte · ${esc(t.nombre)}</h2>
+    <p style="margin-top:0;color:#555">Suba el Excel actualizado. La app lee la hoja <b>${esc(t.hoja)}</b> y estas columnas:<br>${Object.entries(t.columnas).sort((a,b) => { const V = vista(), i = x => { const j = V.campos.findIndex(c => c[0] === x[1]); return j < 0 ? 99 : j; }; return i(a)-i(b); }).map(([c]) => `<span class="tag">${esc(c)}</span>`).join(' ')}${t.fecha_col ? ` <span class="tag">${esc(t.fecha_col)} (fecha del reporte)</span>` : ''}</p>
+    <div class="drop" id="drop">Arrastre aquí el archivo .xlsx o <b>haga clic para buscarlo</b><input type="file" id="file" accept=".xlsx,.xlsm,.xls" class="hide"></div>
+    <div id="subRes"></div></div>`;
+  const d = $('drop');
+  d.onclick = () => $('file').click();
+  d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); if(e.dataTransfer.files[0]) leerExcel(e.dataTransfer.files[0]); };
+  $('file').onchange = e => e.target.files[0] && leerExcel(e.target.files[0]);
+}
+
+function valorCelda(v, k){
+  if(v === null || v === undefined) return '';
+  if(typeof v === 'number' && k === 'rec' && v > 30000 && window.XLSX){ const p = XLSX.SSF.parse_date_code(v); return `${cap(MES[p.m-1])} ${String(p.y).slice(2)}`; }
+  if(v instanceof Date) return `${cap(MES[v.getMonth()])} ${String(v.getFullYear()).slice(2)}`;
+  return String(v).trim();
+}
+function fechaReporte(v){
+  if(v === '' || v == null) return '';
+  if(typeof v === 'number' && window.XLSX){ const p = XLSX.SSF.parse_date_code(v); return `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`; }
+  const s = String(v).trim(); let m;
+  if((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  if((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return '';
+}
+
+async function leerExcel(file){
+  const R = $('subRes'); const t = tablero(); const V = vista();
+  if(!window.XLSX){ R.innerHTML = '<div class="err">No se pudo cargar el lector de Excel (revise la conexión a internet) y recargue la página.</div>'; return; }
+  if(file.size > 15*1024*1024){ R.innerHTML = '<div class="err">El archivo supera 15 MB.</div>'; return; }
+  R.innerHTML = '<div class="loading">Leyendo archivo…</div>';
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array' });
+    const hojaN = wb.SheetNames.find(n => norm(n) === norm(t.hoja));
+    if(!hojaN) throw new Error(`No existe la hoja "${t.hoja}". Hojas del archivo: ${wb.SheetNames.join(', ')}`);
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[hojaN], { defval:'', raw:true });
+    if(!raw.length) throw new Error('La hoja está vacía.');
+    // mapear encabezados sin importar tildes, mayúsculas ni espacios
+    const enc = Object.keys(raw[0]); const findH = h => enc.find(e => norm(e) === norm(h));
+    const map = Object.entries(t.columnas).map(([h,k]) => [findH(h), k, h]);
+    const faltan = map.filter(x => !x[0]).map(x => x[2]);
+    if(faltan.length) throw new Error('Faltan estas columnas (revise los encabezados de la fila 1): ' + faltan.join(', '));
+    const kClave = t.columnas[t.clave_col]; const hFecha = t.fecha_col ? findH(t.fecha_col) : null;
+    let fecha = ''; const vistos = new Set(), dup = [];
+    const filas = [];
+    raw.forEach(r => {
+      const o = {}; map.forEach(([h,k]) => o[k] = valorCelda(r[h], k));
+      if(!o[kClave]) return;
+      if(!fecha && hFecha) fecha = fechaReporte(r[hFecha]);
+      if(vistos.has(o[kClave])){ dup.push(o[kClave]); return; } vistos.add(o[kClave]);
+      filas.push(V.normalizar(o));
+    });
+    if(!filas.length) throw new Error('No se encontraron filas con ' + t.clave_col + '.');
+    SUB = { archivo: file.name, filas, fecha: fecha || hoyISO(), fechaDelArchivo: !!fecha, dup };
+    await previsualizar();
+  } catch(e){ R.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+async function previsualizar(){
+  const R = $('subRes'); const V = vista(); const t = tablero(); const F = SUB.filas; const k = V.clave;
+  const ult = vigentes()[0]; const P = ult ? await filasDe(ult.id) : null;
+  const pm = P ? new Map(P.map(d => [d[k], d])) : null;
+  const nuevos = P ? F.filter(d => !pm.has(d[k])).length : 0;
+  const salen = P ? P.filter(p => !F.some(d => d[k] === p[k])).length : 0;
+  const camb = P ? V.comparar.map(([c,l]) => [l, F.filter(d => pm.has(d[k]) && (pm.get(d[k])[c] ?? '') !== (d[c] ?? '')).length]) : [];
+  const res = V.resumen(F);
+  const mismaFecha = () => vigentes().filter(c => c.fecha_reporte === $('sFecha').value);
+  R.innerHTML = `<h3>Vista previa · ${esc(SUB.archivo)}</h3>
+    <div><span class="stat"><b>${F.length}</b> registros</span>${res.sin_fecha !== undefined ? `<span class="stat"><b style="color:var(--rojo)">${res.sin_fecha}</b> sin fecha</span>` : ''}
+    ${P ? `<span class="stat">Frente al reporte del ${fmtF(ult.fecha_reporte)}: <b style="color:#1f5a85">+${nuevos}</b> nuevos · <b style="color:var(--ok)">${salen}</b> salen · ${camb.map(([l,n]) => `<b>${n}</b> cambian ${esc(l.toLowerCase())}`).join(' · ')}</span>` : ''}</div>
+    ${SUB.dup.length ? `<div class="warn">Se encontraron ${SUB.dup.length} códigos repetidos; se toma la primera fila de cada uno: ${esc(SUB.dup.slice(0,15).join(', '))}${SUB.dup.length>15?'…':''}</div>` : ''}
+    <div class="formg" style="margin-top:10px">
+      <div><label for="sFecha">Fecha del reporte</label><input type="date" id="sFecha" value="${SUB.fecha}" max="${hoyISO()}"></div>
+      <div style="grid-column:span 2"><label for="sNota">Nota (opcional)</label><input id="sNota" maxlength="500" placeholder="Ej. Se actualizaron fechas de P17 según proveedor"></div>
+    </div>
+    <div class="note">${SUB.fechaDelArchivo ? `Fecha tomada de la columna "${esc(t.fecha_col)}".` : 'El archivo no trae fecha de actualización; se propone la de hoy.'}</div>
+    <div id="sWarn"></div>
+    <div class="tw" style="max-height:260px;margin-top:10px"><table><thead><tr>${V.campos.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>
+      ${F.slice(0,8).map(d => '<tr>' + V.campos.map(([c]) => `<td>${esc(d[c])}</td>`).join('') + '</tr>').join('')}</tbody></table></div>
+    <div class="note">Primeras 8 filas de ${F.length}.</div>
+    <div class="actions"><button type="button" id="sOk">Guardar y actualizar dashboard</button><button type="button" class="sec" id="sCancel">Cancelar</button></div><div id="sMsg"></div>`;
+  const chk = () => { const m = mismaFecha(); $('sWarn').innerHTML = m.length ? `<div class="warn">Ya existe un reporte con fecha ${fmtF($('sFecha').value)} (subido por ${esc(m[0].subido_nombre||m[0].subido_por)}). Si guarda, el nuevo pasa a ser el vigente de ese día; un administrador puede anular el anterior.</div>` : ''; };
+  $('sFecha').onchange = chk; chk();
+  $('sCancel').onclick = verSubir;
+  $('sOk').onclick = async () => {
+    const f = $('sFecha').value; if(!f) return toast('Indique la fecha del reporte', true);
+    $('sOk').disabled = true; $('sMsg').innerHTML = '<div class="loading">Guardando…</div>';
+    try {
+      const r = await rpc('dl_cargar', { p_token: ST.tok, p: { tablero: ST.tab, fecha_reporte: f, archivo: SUB.archivo, nota: $('sNota').value.trim(),
+        resumen: V.resumen(F), filas: F.map(d => ({ ...d, _clave: d[k] })) } });
+      ST.carga = r.id; await recargarCargas(); ST.carga = r.id;
+      toast(`Reporte guardado: ${r.total} registros`); ir('dash');
+    } catch(e){ $('sMsg').innerHTML = `<div class="err">${esc(msgErr(e))}</div>`; $('sOk').disabled = false; }
+  };
+}
+
+/* =====================================================================
+   10. ADMINISTRACIÓN
+   ===================================================================== */
+function verAdmin(){
+  const subs = [['usuarios','Usuarios'],['config','Configuración'],['pin','Mi PIN'],['bit','Bitácora'],['uso','Base de datos'],['tableros','Tableros']];
+  $('main').innerHTML = `<div class="subtabs" id="asub">${subs.map(s => `<button type="button" data-s="${s[0]}" class="${ST.adminSub===s[0]?'on':''}">${s[1]}</button>`).join('')}</div><div id="aBody"><div class="loading">Cargando…</div></div>`;
+  $('asub').onclick = e => { const b = e.target.closest('button'); if(!b) return; ST.adminSub = b.dataset.s; verAdmin(); };
+  ({ usuarios: admUsuarios, config: admConfig, pin: admPin, bit: admBit, uso: admUso, tableros: admTableros })[ST.adminSub]($('aBody'))
+    .catch?.(e => $('aBody').innerHTML = `<div class="err">${esc(msgErr(e))}</div>`);
+}
+
+async function admUsuarios(B){
+  const us = await rpc('dl_admin_usuarios', { p_token: ST.tok });
+  const tabs = ST.tableros;
+  B.innerHTML = `<div class="card"><h2 id="uTit">Nuevo usuario</h2><div class="formg">
+      <div><label for="uEmail">Correo</label><input id="uEmail" type="email" placeholder="nombre@legrand.com"></div>
+      <div><label for="uNombre">Nombre</label><input id="uNombre"></div>
+      <div><label for="uRol">Rol</label><select id="uRol"><option value="usuario">Usuario (sube reportes)</option><option value="admin">Administrador</option></select></div>
+      <div><label for="uAct">Estado</label><select id="uAct"><option value="1">Activo</option><option value="0">Inactivo</option></select></div></div>
+    <div style="margin-top:10px"><label>Tableros donde puede subir reportes</label><label class="chk"><input type="checkbox" id="uTodos" checked> Todos (incluye los que se agreguen después)</label>
+      <div id="uTabs" class="hide">${tabs.map(t => `<label class="chk"><input type="checkbox" value="${esc(t.codigo)}"> ${esc(t.nombre)}</label>`).join('')}</div></div>
+    <label class="chk" id="uAvWrap"><input type="checkbox" id="uAvisar" checked> Enviarle un correo avisando que tiene acceso</label>
+    <div class="actions"><button type="button" id="uGuardar">Guardar</button><button type="button" class="sec" id="uNuevo">Limpiar</button></div></div>
+    <div class="card"><h2>Usuarios (${us.length})</h2><div class="tw"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Tableros</th><th>Último ingreso</th><th></th></tr></thead><tbody>
+      ${us.map(u => `<tr style="${u.activo?'':'opacity:.55'}"><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td><span class="rolb ${u.rol}">${u.rol}</span>${u.tiene_pin?' <span class="tag">PIN</span>':''}</td><td>${u.activo?'Activo':'Inactivo'}</td>
+        <td>${u.rol==='admin' || !u.tableros ? 'Todos' : u.tableros.map(c => `<span class="tag">${esc(tabs.find(t=>t.codigo===c)?.nombre||c)}</span>`).join('')}</td><td>${fmtFH(u.ultimo_ingreso) || '—'}</td>
+        <td><button class="lnk" type="button" data-e="${esc(u.email)}">Editar</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="note">Los visitantes no necesitan usuario: entran con su correo corporativo y un código. Sus ingresos quedan en la Bitácora.</div></div>`;
+  $('uTodos').onchange = e => $('uTabs').classList.toggle('hide', e.target.checked);
+  const limpiar = () => { ['uEmail','uNombre'].forEach(i => $(i).value = ''); $('uEmail').disabled = false; $('uRol').value = 'usuario'; $('uAct').value = '1'; $('uTodos').checked = true; $('uTabs').classList.add('hide');
+    $('uTabs').querySelectorAll('input').forEach(c => c.checked = false); $('uTit').textContent = 'Nuevo usuario'; $('uAvWrap').classList.remove('hide'); };
+  $('uNuevo').onclick = limpiar;
+  B.querySelector('tbody').onclick = e => { const em = e.target.dataset.e; if(!em) return; const u = us.find(x => x.email === em);
+    $('uEmail').value = u.email; $('uEmail').disabled = true; $('uNombre').value = u.nombre; $('uRol').value = u.rol; $('uAct').value = u.activo ? '1' : '0';
+    $('uTodos').checked = !u.tableros; $('uTabs').classList.toggle('hide', !u.tableros); $('uTabs').querySelectorAll('input').forEach(c => c.checked = (u.tableros||[]).includes(c.value));
+    $('uTit').textContent = 'Editar usuario'; $('uAvWrap').classList.add('hide'); window.scrollTo(0,0); };
+  $('uGuardar').onclick = async () => {
+    const tabsSel = $('uTodos').checked ? null : [...$('uTabs').querySelectorAll('input:checked')].map(c => c.value);
+    if(tabsSel && !tabsSel.length && $('uRol').value === 'usuario') return toast('Seleccione al menos un tablero o marque Todos', true);
+    try { const r = await rpc('dl_admin_usuario_guardar', { p_token: ST.tok, p: { email: $('uEmail').value, nombre: $('uNombre').value.trim(), rol: $('uRol').value,
+        activo: $('uAct').value === '1', tableros: tabsSel, avisar: $('uAvisar').checked } });
+      toast(r.nuevo ? 'Usuario creado' : 'Usuario actualizado'); admUsuarios(B); } catch(e){ toast(msgErr(e), true); }
+  };
+}
+
+async function admConfig(B){
+  const c = await rpc('dl_admin_config', { p_token: ST.tok });
+  B.innerHTML = `<div class="card"><h2>Acceso y sesiones</h2><div class="formg">
+      <div style="grid-column:1/-1"><label for="cDom">Dominios de correo permitidos (separados por coma)</label><input id="cDom" value="${esc((c.dominios||[]).join(', '))}"></div>
+      <div><label for="cHA">Sesión de administrador (horas)</label><input id="cHA" type="number" min="1" max="2160" value="${c.sesion_horas_admin}"></div>
+      <div><label for="cHU">Sesión de usuario (horas)</label><input id="cHU" type="number" min="1" max="2160" value="${c.sesion_horas_usuario}"></div>
+      <div><label for="cHV">Sesión de visitante (horas)</label><input id="cHV" type="number" min="1" max="2160" value="${c.sesion_horas_visitante}"></div>
+      <div><label for="cMin">Vigencia del código (minutos)</label><input id="cMin" type="number" min="3" max="60" value="${c.codigo_minutos}"></div></div>
+    <div class="note">24 horas = un día. Los cambios aplican a las sesiones que se abran después.</div></div>
+   <div class="card"><h2>Correos (Power Automate)</h2><div class="formg">
+      <div style="grid-column:1/-1"><label for="cUrl">URL del disparador HTTP de Power Automate</label><input id="cUrl" value="${esc(c.pa_url)}" placeholder="https://prod-xx.westus.logic.azure.com/workflows/..."></div>
+      <div style="grid-column:1/-1"><label for="cSec">Secreto (el mismo que valida el flujo)</label><input id="cSec" value="${esc(c.pa_secreto)}"></div>
+      <div style="grid-column:1/-1"><label for="cApp">URL pública de la app (para los enlaces en correos)</label><div style="display:flex;gap:6px"><input id="cApp" value="${esc(c.app_url)}"><button type="button" class="sec" id="cAppAct">Usar actual</button></div></div>
+      <div><label for="cPrueba">Modo prueba: desviar TODOS los correos a</label><input id="cPrueba" value="${esc(c.modo_prueba)}" placeholder="(vacío = desactivado)"></div>
+      <div style="grid-column:span 2"><label for="cAvisar">Avisar por correo cada carga nueva a (separados por coma)</label><input id="cAvisar" value="${esc((c.avisar_carga||[]).join(', '))}"></div></div>
+    <div class="note">Si reutiliza el flujo de la Central RH, pegue aquí la URL y el secreto de ese flujo: el formato del mensaje es el mismo.</div>
+    <div class="actions"><button type="button" id="cGuardar">Guardar configuración</button><button type="button" class="sec" id="cProbar">Enviarme correo de prueba</button></div><div id="cMsg"></div></div>`;
+  $('cAppAct').onclick = () => $('cApp').value = location.href.split('#')[0].split('?')[0];
+  const lista = s => s.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+  $('cGuardar').onclick = async () => {
+    try { await rpc('dl_admin_config_guardar', { p_token: ST.tok, p: { dominios: lista($('cDom').value), sesion_horas_admin: +$('cHA').value, sesion_horas_usuario: +$('cHU').value,
+        sesion_horas_visitante: +$('cHV').value, codigo_minutos: +$('cMin').value, pa_url: $('cUrl').value.trim(), pa_secreto: $('cSec').value.trim(),
+        app_url: $('cApp').value.trim(), modo_prueba: $('cPrueba').value.trim(), avisar_carga: lista($('cAvisar').value) } });
+      toast('Configuración guardada'); } catch(e){ toast(msgErr(e), true); }
+  };
+  $('cProbar').onclick = async () => { try { const r = await rpc('dl_admin_correo_prueba', { p_token: ST.tok });
+      $('cMsg').innerHTML = r.estado === 'enviado' ? '<div class="okb">Enviado a Power Automate. Revise la Bitácora de correos en unos segundos (HTTP 202 = lo recibió).</div>' : `<div class="warn">Estado: ${esc(r.estado)}. Guarde primero la URL del flujo.</div>`; }
+    catch(e){ toast(msgErr(e), true); } };
+}
+
+async function admPin(B){
+  B.innerHTML = `<div class="card" style="max-width:460px"><h2>PIN de respaldo</h2>
+    <p style="color:#555;margin-top:0">Le permite entrar como administrador aunque el envío de correos falle. ${ST.ses.tiene_pin ? 'Ya tiene un PIN definido; puede cambiarlo.' : 'Aún no tiene PIN.'}</p>
+    <div class="row"><label for="pN1">PIN nuevo (6 a 10 dígitos)</label><input id="pN1" type="password" inputmode="numeric"></div>
+    <div class="row" style="margin-top:8px"><label for="pN2">Repita el PIN</label><input id="pN2" type="password" inputmode="numeric"></div>
+    <div class="actions"><button type="button" id="pG">Guardar PIN</button></div></div>`;
+  $('pG').onclick = async () => { if($('pN1').value !== $('pN2').value) return toast('Los PIN no coinciden', true);
+    try { await rpc('dl_cambiar_pin', { p_token: ST.tok, p_pin: $('pN1').value }); ST.ses.tiene_pin = true; toast('PIN guardado'); $('pN1').value = $('pN2').value = ''; } catch(e){ toast(msgErr(e), true); } };
+}
+
+async function admBit(B){
+  const tipo = admBit.tipo || 'accesos';
+  const d = await rpc('dl_admin_bitacora', { p_token: ST.tok, p_tipo: tipo });
+  B.innerHTML = `<div class="card"><div class="tbar"><h2 style="margin:0">Bitácora</h2><div class="seg" id="bt"><button type="button" data-t="accesos" class="${tipo==='accesos'?'on':''}">Ingresos</button><button type="button" data-t="correos" class="${tipo==='correos'?'on':''}">Correos</button></div></div>
+    <div class="tw"><table>${tipo === 'accesos'
+      ? `<thead><tr><th>Fecha</th><th>Correo</th><th>Rol</th><th>Método</th></tr></thead><tbody>${d.map(x => `<tr><td>${fmtFH(x.fecha)}</td><td>${esc(x.email)}</td><td><span class="rolb ${x.rol}">${x.rol}</span></td><td>${esc(x.evento.replace('ingreso_',''))}</td></tr>`).join('')}</tbody>`
+      : `<thead><tr><th>Fecha</th><th>Para</th><th>Asunto</th><th>Tipo</th><th>Estado</th><th>HTTP</th></tr></thead><tbody>${d.map(x => `<tr><td>${fmtFH(x.fecha)}</td><td>${esc(x.para)}</td><td>${esc(x.asunto)}</td><td>${esc(x.tipo)}</td><td>${esc(x.estado)}</td><td>${x.http ?? '…'}</td></tr>`).join('')}</tbody>`}
+    </table></div><div class="note">Últimos 300 ingresos / 200 correos. HTTP 202 = Power Automate recibió el correo.</div></div>`;
+  $('bt').onclick = e => { const b = e.target.closest('button'); if(!b) return; admBit.tipo = b.dataset.t; admBit(B); };
+}
+
+async function admUso(B){
+  const u = await rpc('dl_admin_uso', { p_token: ST.tok });
+  B.innerHTML = `<div class="card" style="max-width:640px"><h2>Consumo de la base de datos</h2>
+    <p><span class="stat"><b>${fmtBytes(u.base_total)}</b> base completa (todas las apps)</span><span class="stat"><b>${fmtBytes((u.tablas||[]).reduce((s,t) => s + t.bytes, 0))}</b> esta app</span><span class="stat"><b>${u.cargas}</b> reportes · <b>${u.filas}</b> filas</span></p>
+    <table><thead><tr><th>Tabla</th><th class="num">Tamaño</th><th class="num">Filas aprox.</th></tr></thead><tbody>${(u.tablas||[]).map(t => `<tr><td>${esc(t.tabla)}</td><td class="num">${fmtBytes(t.bytes)}</td><td class="num">${Math.max(0,t.filas)}</td></tr>`).join('')}</tbody></table>
+    <h3>Limpieza de bitácoras</h3><div class="formg"><div><label for="pDias">Borrar ingresos y correos de más de (días)</label><input id="pDias" type="number" min="30" value="180"></div><div><button type="button" class="sec" id="pBorrar">Limpiar bitácoras</button></div></div>
+    <div class="note">Los reportes nunca se borran desde aquí; la historia se conserva completa. Referencia: cada reporte de ~200 códigos ocupa aprox. 60–80 KB.</div></div>`;
+  $('pBorrar').onclick = async () => { if(!confirm('¿Borrar registros de bitácora antiguos?')) return;
+    try { const r = await rpc('dl_admin_purgar', { p_token: ST.tok, p_dias: +$('pDias').value }); toast(`Borrados: ${r.correos} correos, ${r.accesos} ingresos`); admUso(B); } catch(e){ toast(msgErr(e), true); } };
+}
+
+async function admTableros(B){
+  B.innerHTML = `<div class="card"><h2>Tableros</h2><table><thead><tr><th>Código</th><th>Nombre</th><th>Hoja</th><th>Columna clave</th><th>Reportes</th><th>Último</th><th>Estado</th><th>Vista</th></tr></thead><tbody>
+    ${ST.tableros.map(t => `<tr><td><b>${esc(t.codigo)}</b></td><td>${esc(t.nombre)}</td><td>${esc(t.hoja)}</td><td>${esc(t.clave_col)}</td><td>${t.cargas}</td><td>${fmtF(t.ultima)||'—'}</td><td>${t.activo?'Activo':'Inactivo'}</td><td>${VISTAS[t.codigo]?'Personalizada':'Genérica'}</td></tr>`).join('')}</tbody></table>
+    <div class="note">Para agregar un tablero nuevo se inserta una fila en <b>dl_tableros</b> (hoja, columnas del Excel y columna clave). Funciona de inmediato con la vista genérica (tabla, búsqueda, comparación e historia); los gráficos propios se agregan en la sección VISTAS del index.html.</div></div>`;
+}
+
+/* =====================================================================
+   11. ARRANQUE
+   ===================================================================== */
+document.title = CONFIG.APP_NOMBRE; $('lApp').textContent = CONFIG.APP_NOMBRE; $('hApp').textContent = CONFIG.APP_NOMBRE;
+(async () => {
+  const tok = LS.get('dl_tok');
+  if(tok){ try { await iniciar(tok); return; } catch(e){ cerrarLocal(); } }
+  mostrarLogin();
+})();
+</script>
+</body></html>
