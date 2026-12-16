@@ -12,7 +12,7 @@ const CONFIG = {
   SUPABASE_URL: "https://xwubyhcupjgepqlqthxq.supabase.co",
   SUPABASE_KEY: "sb_publishable_NTNuTWZnn9Sn-xWKqjfeQA_BpXlP2xP",
   APP_NOMBRE:   "Dashboards Logística",
-  VERSION:      "1.1",
+  VERSION:      "1.2",
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" defer></script>
@@ -468,7 +468,7 @@ function dashSuplencia(el, D, P, carga, prev){
    <div class="card"><h2>Fecha estimada de recuperación</h2><div id="c_rec"></div></div>
   </div>
   <div class="card"><div class="tbar"><h2 style="margin:0">Detalle de códigos <span id="cnt" style="color:#6b6b6b;font-weight:400"></span></h2>
-   <button id="exp" type="button">Descargar selección (CSV)</button></div>
+   <div style="display:flex;gap:8px"><button id="exp" type="button">Descargar Excel</button><button id="expC" type="button" class="sec">Descargar CSV</button></div></div>
    <div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
    <div class="note">Las fechas de recuperación son estimadas según información del proveedor y pueden variar; no constituyen un compromiso de entrega.</div></div>`;
   F.forEach(k => { $('f_'+k).innerHTML = '<option value="">(Todos)</option>' + uniq(k).map(v => `<option>${esc(v)}</option>`).join(''); $('f_'+k).value = S.f[k] || ''; $('f_'+k).onchange = e => { S.f[k] = e.target.value; render(); }; });
@@ -521,9 +521,11 @@ function dashSuplencia(el, D, P, carga, prev){
     $('tb').innerHTML = r.map(d => '<tr>' + COLS.map(([k]) => `<td>${k==='_cam' ? badgeCambio(CH.get(d.cod)) : k==='rec' ? `<span class="pill ${d.rec==='Sin fecha'?'p-sf':'p-f'}">${esc(d.rec)}</span>` : k==='cod' ? `<b class="codlink" data-c="${esc(d.cod)}">${esc(d.cod)}</b>` : esc(d[k])}</td>`).join('') + '</tr>').join('');
     cur = r; }
   $('tb').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
-  $('exp').onclick = () => descargarCSV(COLS.filter(c => c[0] !== '_cam').concat(P ? [['_cam','Cambio vs. anterior']] : []), cur, d => {
-      const x = CH.get(d.cod); return x ? (x.tipo === 'nuevo' ? 'Nuevo' : x.ch.map(c => `${c.l}: ${c.a} -> ${c.b}`).join('; ')) : ''; },
-    `${t.codigo}_${carga.fecha_reporte}_filtrado.csv`);
+  const expCols = () => COLS.filter(c => c[0] !== '_cam').concat(P ? [['_cam','Cambio vs. anterior']] : []);
+  const expExtra = d => { const x = CH.get(d.cod); return x ? (x.tipo === 'nuevo' ? 'Nuevo' : x.ch.map(c => `${c.l}: ${c.a} -> ${c.b}`).join('; ')) : ''; };
+  const expNom = `${t.codigo}_${carga.fecha_reporte}_filtrado`;
+  $('exp').onclick = () => descargarExcel(expCols(), cur, expExtra, expNom + '.xlsx', carga);
+  $('expC').onclick = () => descargarCSV(expCols(), cur, expExtra, expNom + '.csv');
   render();
 }
 
@@ -531,14 +533,15 @@ function dashGenerico(el, D, P, carga, prev){
   const V = vista(); const S = ST.dash; const CH = cambiosDe(D, P, V.clave, V.comparar);
   el.innerHTML = `<div class="kpis"><div class="kpi"><div class="l">Registros</div><div class="v">${D.length}</div></div>
     <div class="kpi"><div class="l">Vs. reporte anterior</div><div class="v" style="font-size:16px;padding-top:6px">${P ? `+${[...CH.values()].filter(x=>x.tipo==='nuevo').length} nuevos · ${P.filter(p => !D.some(d => d[V.clave] === p[V.clave])).length} salieron` : '—'}</div></div></div>
-    <div class="card"><div class="tbar"><h2 style="margin:0">Detalle</h2><input id="q" style="max-width:300px" placeholder="Buscar…" value="${esc(S.q)}"><button id="exp" type="button">CSV</button></div>
+    <div class="card"><div class="tbar"><h2 style="margin:0">Detalle</h2><input id="q" style="max-width:300px" placeholder="Buscar…" value="${esc(S.q)}"><button id="exp" type="button">Excel</button><button id="expC" type="button" class="sec">CSV</button></div>
     <div class="tw"><table><thead><tr>${V.campos.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>Cambio</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
   let cur = D;
   const render = () => { const q = S.q.toLowerCase(); cur = D.filter(d => !q || Object.values(d).some(v => String(v).toLowerCase().includes(q)));
     $('tb').innerHTML = cur.map(d => '<tr>' + V.campos.map(([k]) => `<td>${k===V.clave ? `<b class="codlink" data-c="${esc(d[k])}">${esc(d[k])}</b>` : esc(d[k])}</td>`).join('') + `<td>${badgeCambio(CH.get(d[V.clave]))}</td></tr>`).join(''); };
   $('q').oninput = e => { S.q = e.target.value; render(); };
   $('tb').onclick = e => { const c = e.target.closest('.codlink'); if(c) historiaClave(c.dataset.c); };
-  $('exp').onclick = () => descargarCSV(V.campos, cur, null, `${ST.tab}_${carga.fecha_reporte}.csv`);
+  $('exp').onclick = () => descargarExcel(V.campos, cur, null, `${ST.tab}_${carga.fecha_reporte}.xlsx`, carga);
+  $('expC').onclick = () => descargarCSV(V.campos, cur, null, `${ST.tab}_${carga.fecha_reporte}.csv`);
   render();
 }
 
@@ -548,6 +551,19 @@ function descargarCSV(cols, filas, extra, nombre){
   const body = filas.map(d => cols.map(([k]) => q(k === '_cam' ? (extra ? extra(d) : '') : d[k])).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + head + '\n' + body], { type:'text/csv;charset=utf-8' }));
   a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function descargarExcel(cols, filas, extra, nombre, carga){
+  if(!window.XLSX) return toast('No se pudo cargar el generador de Excel. Recargue la página.', true);
+  const aoa = [cols.map(c => c[1])].concat(filas.map(d => cols.map(([k]) => k === '_cam' ? (extra ? extra(d) : '') : (d[k] ?? ''))));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = cols.map((c,i) => ({ wch: Math.min(60, Math.max(10, ...aoa.slice(0, 300).map(r => String(r[i] ?? '').length + 2))) }));
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r: aoa.length - 1, c: cols.length - 1 } }) };
+  const info = XLSX.utils.aoa_to_sheet([['Tablero', tablero().nombre], ['Fecha del reporte', fmtF(carga.fecha_reporte)],
+    ['Subido por', carga.subido_nombre || carga.subido_por], ['Registros descargados', filas.length],
+    ['Descargado por', ST.ses.nombre || ST.ses.email], ['Fecha de descarga', fmtFH(new Date().toISOString())]]);
+  info['!cols'] = [{ wch: 24 }, { wch: 40 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Detalle'); XLSX.utils.book_append_sheet(wb, info, 'Info');
+  XLSX.writeFile(wb, nombre, { compression: true });
 }
 
 /* =====================================================================
